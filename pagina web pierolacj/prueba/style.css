@@ -1,0 +1,34 @@
+.logo-carousel {
+  display: flex;
+  overflow-x: hidden;
+  width: 100%;
+  height: 100px; /* Ajusta según el tamaño deseado */
+  scroll-behavior: smooth;
+ }
+ 
+ .logo-item {
+  flex: 0 0 auto;
+  width: 200px; /* Ajusta según el tamaño deseado, ahora es el doble */
+  height: 100px; /* Ajusta según el tamaño deseado */
+  margin-right: 20px; /* Espacio entre logos, ahora es el doble */
+ }
+ 
+ .logo-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+ }
+ 
+ /* Para pausar el carrusel al pasar el cursor */
+ .logo-carousel:hover {
+  scroll-behavior: auto;
+ }
+ 
+ @media (max-width: 600px) {
+  .logo-item {
+     width: 160px; /* Ajusta el tamaño de los logos en pantallas pequeñas */
+     height: 100px;
+     margin-right: 10px;
+  }
+ }
+

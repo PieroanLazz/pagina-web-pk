@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="main.css">
+    
+    <TItle>THE ANIME PIOONER</TItle>
+  </head>
+
+  <body>
+
+     <!--==================================================================-->
+     <!--==================ENCABEZADO======================================-->
+     <!--==================================================================-->
+ <header class="container-fluid bg-dark d-flex justify-content-center">
+   <p class="text-light mb-0 p-2 fs-6">THE ANIME PIOONER</p>       
+ </header>   
+
+  <nav class="navbar navbar-expand-lg navbar-light p-7 bg-light" id="menu" >
+    <div class="container-fluid">
+      <a class="navbar-brand"  href="#">
+         <span class="text-dark fs-7 fw-bold">AnimeOnlyne.</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarSupportedContent">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+           <li class="nav-item">
+              <a class="nav-link active" aria-current="page" href="index.HTML">Inicio</a>
+           </li>
+
+           <li class="nav-item">
+             <a class="nav-link"  href="#">Equipo</a>
+           </li>
+
+           <li class="nav-item">
+              <a class="nav-link"  href="#">Contactos</a>
+           </li>
+        </ul>
+
+            <form class="d-flex">
+              <input class="form-control me-2" type="email" placeholder="Buscar Anime" aria-label="email">
+              <button class="btn btn-dark btn-dark-outline-success" type="button">Buscar</button>
+            </form>
+      </div>
+    </div>
+  </nav>
+
+<!----------------------------------------------->
+<!--------------Carrusel De Imagenes---------------------->
+<!-------------------------------------------->
+<div id="carouselExampleCaptions" class="carousel slide" data-bs-ride="carousel">
+  <div class="carousel-indicators">
+    <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+    <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="1" aria-label="Slide 2"></button>
+    <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="2" aria-label="Slide 3"></button>
+    <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="3" aria-label="Slide 4"></button>
+  </div>
+
+  <div class="carousel-inner">
+    <div class="carousel-item active" data-bs-interval="1200">
+      <img src="img/IMG_20240119_150405.jpg" class="d-block w-100" alt="...">
+      <div class="carousel-caption d-none d-md-block">
+        <h5>Jujutsu Kaisen</h5>
+        <p>Dragon Ball Z.</p>
+      </div>
+    </div>
+
+    <div class="carousel-item" data-bs-interval="1200">
+      <img src="img/IMG_20240119_150108.png" class="d-block w-100" alt="imagen de dragon ball">
+      <div class="carousel-caption d-none d-md-block">
+        <h5>Dragon Ball Z</h5>
+        <p>Dragon Ball Z.</p>
+      </div>
+    </div>
+
+    <div class="carousel-item" data-bs-interval="1200">
+      <img src="img/IMG_20240119_150427.png" class="d-block w-100" alt="imagen de naruto">
+      <div class="carousel-caption d-none d-md-block">
+        <h5>Naruto Shipuden</h5>
+        <p>Some representative placeholder content for the third slide.</p>
+      </div>
+    </div>
+
+    <div class="carousel-item" data-bs-interval="1200">
+      <img src="img/IMG_20240119_150140.jpg" class="d-block w-100" alt="...">
+      <div class="carousel-caption d-none d-md-block">
+        <h5>Third slide label</h5>
+        <p>Some representative placeholder content for the third slide.</p>
+      </div>
+    </div>
+  </div>
+  <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide="prev">
+    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+    <span class="visually-hidden">Previous</span>
+  </button>
+  <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide="next">
+    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+    <span class="visually-hidden">Next</span>
+  </button>
+</div>
+
+
+<style>
+  /* Estilos personalizados para el carrusel */
+   /* Añade un margen superior al carrusel */
+ #carouselExampleCaptions {
+    margin-top: 20px; /* Ajusta este valor según sea necesario */
+ }
+  #carouselExampleCaptions .carousel-item img {
+     object-fit: cover; /* Asegura que las imágenes cubran completamente el área del carrusel */
+     object-position: center; /* Centra las imágenes dentro del carrusel */
+     max-height: 650px; /* Ajusta la altura máxima de las imágenes */
+     width: 100%; /* Asegura que las imágenes ocupen el ancho completo del carrusel */
+  }
+ 
+  /* Centrar el carrusel en la página */
+  .carousel {
+     margin: 0 auto;
+     max-width: 1200px; /* Ajusta el ancho máximo del carrusel */
+  }
+ </style>
+ 
+ 
+<!----------------------------------------------->
+<!--------------INTRO DE LA PAGINA---------------------->
+<!-------------------------------------------->
+<section class="w-50 mx-auto pt-5 text-center " id="intro">
+  <h1 class="p-3 fs-3  border-top border-3">Una pagina unica para ver animes nuevos en<span class="text-primary"> The Anime Piooner</span></h1>
+  <p class="p-3 fs-4"><span class="text-primary">AnimeOnlyne</span>La mejor pagina streaming omline de anime. siguenos en nuestras redes sociales y note pierdas nuestro amplio catalogo anime.</p>
+</section>
+<!----------------------------------------------->
+<!---------------------SERVICIOS----------------------->
+<!-------------------------------------------->
+<section class="container-fluid">
+  <div class="row w-75 mx-auto  servicio-fila">       
+      <div class="col-lg-6 col-md-12 col-sm-12 d-flex  my-2 icono-wrap">
+        <img src="img/030f8b60-9175-41a2-97fe-60047b2a5c1c.jpeg" alt="desarrollo"   width="180" height="200">
+          <div>
+              <h3 class="fs-5 mt-4 px-4 pb-1">Desarrollo</h3>
+              <p class="px-4">Desarrollo de aplicaciones WEB, moviles y ecommerce</p>
+          </div>
+      </div>
+
+      <div class="col-lg-6 col-md-12 col-sm-12 d-flex  my-2 icono-wrap">
+          <img src="img/Sae Itoshi TOTY_NGXI Card.jpg" alt="concepto" width="180" height="200">
+          <div>
+              <h3 class="fs-5 mt-4 px-4 pb-1 icono-wrap">Branding</h3>
+              <p class="px-4">Diseño, Conceptualización e Implementación de productos digitales</p>
+          </div>
+      </div>   
+  
+      <div class="col-lg-6 col-md-12 col-sm-12 d-flex my-2 icono-wrap">
+          <img src="img/076bf477929d7216cab757b28ce0b033 (1).gif" alt="comunicaciones" width="180" height="200">
+          <div>
+              <h3 class="fs-5 mt-4 px-4 pb-1">Comunicaciones</h3>
+              <p class="px-4">Desarrollo  del plan de comunicaciones para sus clientes.</p>
+          </div>
+      </div>
+
+      <div class="col-lg-6 col-md-12 col-sm-12 d-flex my-2 icono-wrap">
+          <img src="img/sarada.jpg" alt="seo" width="180" height="200" >
+          <div>
+              <h3 class="fs-5 mt-4 px-4 pb-1">SEO</h3>
+              <p class="px-4">Analizamos la eficiencia y optimizamos los sitios WEB</p>
+          </div>
+      </div>   
+    </div>
+</section>
+
+
+<!----------------------------------------------->
+<!--------------------ACERCA DE NOSTROS------------------------>
+<!-------------------------------------------->
+<section>
+  <div  id="equipo" class="w-75 m-auto text-center">
+    <h1 class="mb-4 fs-2 ">Equipo pequeño con <span class="text-primary">Resultados grandes</span></h1>
+      <p class="fs-4">"La colaboración efectiva en equipo no solo multiplica la fuerza, sino que también fomenta la creatividad y la innovación."
+      </p>
+  </div>
+</section>
+<div class="container d-flex flex-column flex-md-row align-items-center">
+  <!-- GIF a la izquierda -->
+  <div class="w-100 order-1 order-md-1 mb-3 mb-md-0">
+     <div class="mt-5 text-center my-5" style="width: 100%;">
+       <img class="img-fluid" src="img/Gogeta SSaiyanjin.gif" alt="equipo" style="width: 100vw; max-width: 100%; height: auto;">
+     </div>
+  </div>
+ 
+  <!-- Artículo y enlaces a la derecha -->
+  <div class="w-100 order-2 order-md-2">
+     <!-- Artículo -->
+     <article>
+       <div class="row">
+         <h1 class="text-center text-uppercase fw-bold fs-2" id="typewriter"></h1>
+       </div>
+     </article>
+ 
+     <!-- Enlaces -->
+     <div id="tunometecabra" class="py-5 fs-5 text-capitalize">
+       <ul class="nav justify-content-center">
+         <li class="nav-item">
+           <a class="nav-link active" href="shonen.html">Shounen</a>
+         </li>
+         <li class="nav-item">
+           <a class="nav-link" href="Romance.html">Romance</a>
+         </li>
+         <li class="nav-item">
+           <a class="nav-link" href="ecchi.html">Ecchi</a>
+         </li>
+         <li class="nav-item">
+           <a class="nav-link" href="fantasía.html">fantasía</a>
+         </li>
+         <li class="nav-item">
+           <a class="nav-link active" href="seinen.html">Seinen</a>
+         </li>
+         <li class="nav-item">
+           <a class="nav-link" href="isekai.html">Isekai</a>
+         </li>
+       </ul>
+     </div>
+  </div>
+ </div>
+ <style>
+  #tunometecabra .nav-link {
+    color: #81d3c5 !important; /* Cambia el color según el fondo que tengas */
+}
+
+ </style>
+
+
+    <!-- Option 1: Bootstrap Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
+
+    <script src="https://unpkg.com/typewriter-effect@latest/dist/core.js"></script>
+    <script src="main.js">
+
+    </script>
+  </body>
+</html>
+
+
+
+
+
