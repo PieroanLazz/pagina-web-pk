@@ -22,5 +22,23 @@ font-size: 18px;
 font-weight: bold;
 }
 
+#botonFijo {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background-color: #5eb9e4; /* Color personalizado */
+  border: none;
+  color: white;
+  padding: 10px 20px;
+  text-align: center;
+  text-decoration: none;
+  display: inline-block;
+  font-size: 17px;
+  margin: 4px 2px;
+  cursor: pointer;
+  border-radius: 25px; /* Mejora la textura con bordes redondeados */
+  box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2); /* Añade sombra para mejorar la textura */
+}
+
 
 
