@@ -7,31 +7,26 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="container">
-        <div class="form-container">
-            <div class="form-inner">
-                <div class="form-toggle">
-                    <button id="toggleButton">Registro</button>
-                </div>
-                <form id="loginForm" class="form">
-                    <h2>Iniciar Sesión</h2>
-                    <label for="loginEmail">Correo Electrónico</label>
-                    <input type="email" id="loginEmail" required>
-                    <label for="loginPassword">Contraseña</label>
-                    <input type="password" id="loginPassword" required>
-                    <button type="submit">Ingresar</button>
-                </form>
-                <form id="registerForm" class="form hidden">
-                    <h2>Registrarse</h2>
-                    <label for="registerEmail">Correo Electrónico</label>
-                    <input type="email" id="registerEmail" required>
-                    <label for="registerPassword">Contraseña</label>
-                    <input type="password" id="registerPassword" required>
-                    <button type="submit">Registrar</button>
-                </form>
-            </div>
+    <form>
+        <h1>Employer Log in</h1>
+        <div class="inset">
+        <p>
+          <label for="email">EMAIL ADDRESS</label>
+          <input type="text" name="email" id="email">
+        </p>
+        <p>
+          <label for="password">PASSWORD</label>
+          <span>Forgot password ?</span>
+
+          <input type="password" name="password" id="password">
+          <input type="checkbox" name="remember" id="remember">
+          <label for="remember">Remember me for 14 days</label>
+        </p>
         </div>
-    </div>
-    <script src="scripts.js"></script>
+        <p>Registrarme</p>
+        <p class="p-container ">
+          <input type="submit" name="go" id="go" value="Log in">
+        </p>
+      </form>
 </body>
 </html>
