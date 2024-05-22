@@ -1,32 +1,41 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
+    <!-------------head---------------->
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inicio de Sesión y Registro</title>
+    <link rel="shortcut icon" href="images/faviconn.ico" type="image/x-icon">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="images">
+    <title>banco online</title>
 </head>
+<!-------------head---------------->
 <body>
-    <form>
-        <h1>Employer Log in</h1>
-        <div class="inset">
-        <p>
-          <label for="email">EMAIL ADDRESS</label>
-          <input type="text" name="email" id="email">
-        </p>
-        <p>
-          <label for="password">PASSWORD</label>
-          <span>Forgot password ?</span>
+    <section>
+        <form>
+            <h1>Iniciar Sesión</h1>
+            
+            <div class="inputbox">
+                <ion-icon name="mail-outline"></ion-icon>
+                <input type="email" required>
+                <label for="">Usuario</label>
+            </div>
+            <div class="inputbox">
+                <ion-icon name="lock-closed-outline"></ion-icon>
+                <input type="password" required>
+                <label for="">Contraseña</label>
+            </div>
+            <div class="forget">
+                <label for=""><input type="checkbox">Recordar</label>
+                <a href="#" class="gradient-text">Olvide la Contraseña</a>
+            </div>
+            <button>Iniciar</button>
+            <div class="register">
+                <p>No tengo una cuenta <a target= "_blank" href="http://127.0.0.1:5500/pagina%20web%20pierolacj/indice/rigistro.html">Registrate</a></p>
+            </div>
+        </form>
+    </section>
 
-          <input type="password" name="password" id="password">
-          <input type="checkbox" name="remember" id="remember">
-          <label for="remember">Remember me for 14 days</label>
-        </p>
-        </div>
-        <p>Registrarme</p>
-        <p class="p-container ">
-          <input type="submit" name="go" id="go" value="Log in">
-        </p>
-      </form>
 </body>
 </html>
+
