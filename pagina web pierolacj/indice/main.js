@@ -156,7 +156,7 @@ function checkRequiredLg(inputArr2) {
     let isRequiredLg = false
     inputArr2.forEach(function(input){
         if (input.value.trim() === '') {
-            showError2(input, `*${getFieldNameLg(input)} Please enter your information in this field`)
+            showError2(input, `*${getFieldNameLg(input)} Por favor, introduzca su información en este campo`)
             isRequiredLg = true
         }else {
             showSuccess2(input)
