@@ -1,4 +1,4 @@
-// Animations
+// Animaciones
 const registerButton = document.getElementById("register");
 const loginButton = document.getElementById("login");
 const container = document.getElementById("container");
@@ -11,169 +11,115 @@ loginButton.addEventListener("click", () => {
   container.classList.remove("right-panel-active");
 });
 
-
-// Check Register Error
-const form = document.querySelector('form')
-const username = document.getElementById('username')
-const usernameError = document.querySelector("#username-error")
-const email = document.getElementById('email')
-const emailError = document.querySelector("#email-error")
-const password = document.getElementById('password')
-const passwordError = document.querySelector("#password-error")
-
-// Show input error message
+// Funciones para manejar errores y éxito
 function showError(input, message) {
-    const formControl = input.parentElement
-    formControl.className = 'form-control error'
-    const small = formControl.querySelector('small')
-    small.innerText = message
+    const formControl = input.parentElement;
+    formControl.className = 'form-control error';
+    const small = formControl.querySelector('small');
+    small.innerText = message; // Mensaje en español
 }
 
-// Show success outline
 function showSuccess(input) {
-    const formControl = input.parentElement
-    formControl.className = 'form-control success'
-    const small = formControl.querySelector('small')
-    small.innerText = ''
+    const formControl = input.parentElement;
+    formControl.className = 'form-control success';
+    const small = formControl.querySelector('small');
+    small.innerText = ''; // Limpiar mensaje
 }
 
-// Check email is valid
-function checkEmail(email) {
-    const emailRegex = /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/;
-    return emailRegex.test(email);
-}
+// Expresión regular para validar el correo electrónico
+const emailRegex = /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/;
+
+// Event listeners para el formulario de registro
+const form = document.querySelector('form');
+const username = document.getElementById('username');
+const usernameError = document.querySelector("#username-error");
+const email = document.getElementById('email');
+const emailError = document.querySelector("#email-error");
+const password = document.getElementById('password');
+const passwordError = document.querySelector("#password-error");
 
 email.addEventListener("input", function(){
-    if (!checkEmail(email.value)) {
-        emailError.textContent = "*Email is not valid"
-    }else {
-        emailError.textContent = "";
+    if (!emailRegex.test(email.value)) {
+        emailError.textContent = "El correo electrónico no es válido."; // Mensaje en español
+    } else {
+        emailError.textContent = ""; // Limpiar mensaje
     }
-})
+});
 
-// Check length input user name
 username.addEventListener("input", function(){
     if (username.value.length < 4) {
-        usernameError.textContent = "*Username must be at least 8 characters."
-    }else if(username.value.length > 20){
-        usernameError.textContent = "*Username must be less than 20 characters.";
-    }else {
-        usernameError.textContent = "";
+        usernameError.textContent = "El nombre de usuario debe tener al menos 8 caracteres."; // Mensaje en español
+    } else if(username.value.length > 20){
+        usernameError.textContent = "El nombre de usuario debe ser menor a 20 caracteres."; // Mensaje en español
+    } else {
+        usernameError.textContent = ""; // Limpiar mensaje
     }
-})
+});
 
-// Check length input password
 password.addEventListener("input", function(){
     if (password.value.length < 8) {
-        passwordError.textContent = "*Password must be at least 8 characters."
-    }else if(password.value.length > 20){
-        passwordError.textContent = "*Password must be less than 20 characters."
-    }else {
-        passwordError.textContent = "";
+        passwordError.textContent = "La contraseña debe tener al menos 8 caracteres."; // Mensaje en español
+    } else if(password.value.length > 20){
+        passwordError.textContent = "La contraseña debe ser menor a 20 caracteres."; // Mensaje en español
+    } else {
+        passwordError.textContent = ""; // Limpiar mensaje
     }
-})
+});
 
-
-// Check required fields
-function checkRequired(inputArr) {
-    let isRequired = false
-    inputArr.forEach(function(input) {
-        if (input.value.trim() === '') {
-            showError(input, `*${getFieldName(input)} is required`)
-            isRequired = true
-        }else {
-            showSuccess(input)
-        }
-    })
-
-    return isRequired
-}
-
-// Get fieldname
-function getFieldName(input) {
-    return input.id.charAt(0).toUpperCase() + input.id.slice(1)
-}
-
-// Event listeners
 form.addEventListener('submit', function (e) {
-    e.preventDefault()
-
+    e.preventDefault();
     if (!checkRequired([username, email, password])) {
-        // checkLength(username, 3, 15)
-        // checkLength(password, 6, 25)
-        // checkEmail(email)
-    } 
-})
+        // Aquí puedes agregar más validaciones según sea necesario
+    }
+});
 
-// Check Login Error
-
-let lgForm = document.querySelector('.form-lg')
-let lgEmail = document.querySelector('.email-2')
-let lgEmailError = document.querySelector(".email-error-2")
-let lgPassword = document.querySelector('.password-2')
-let lgPasswordError = document.querySelector(".password-error-2")
-
-function showError2(input, message) {
-    const formControl2 = input.parentElement
-    formControl2.className = 'form-control2 error'
-    const small2 = formControl2.querySelector('small')
-    small2.innerText = message
-}
-
-function showSuccess2(input) {
-    const formControl2 = input.parentElement
-    formControl2.className = 'form-control2 success'
-    const small2 = formControl2.querySelector('small')
-    small2.innerText = '';
-}
-
-// Check email is valid
-function checkEmail2(lgEmail) {
-    const emailRegex2 = /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/;
-    return emailRegex2.test(lgEmail);
-}
+// Event listeners para el formulario de inicio de sesión
+const lgForm = document.querySelector('.form-lg');
+const lgEmail = document.querySelector('.email-2');
+const lgEmailError = document.querySelector(".email-error-2");
+const lgPassword = document.querySelector('.password-2');
+const lgPasswordError = document.querySelector(".password-error-2");
 
 lgEmail.addEventListener("input", function(){
-    if (!checkEmail2(lgEmail.value)) {
-        lgEmailError.textContent = "*Email is not valid"
-    }else {
-        lgEmailError.textContent = "";
+    if (!emailRegex.test(lgEmail.value)) {
+        lgEmailError.textContent = "El correo electrónico no es válido."; // Mensaje en español
+    } else {
+        lgEmailError.textContent = ""; // Limpiar mensaje
     }
-})
+});
 
-// Check length input passwrod
 lgPassword.addEventListener("input", function(){
     if (lgPassword.value.length < 8) {
-        lgPasswordError.textContent = "*Password must be at least 8 characters."
-    }else if (lgPassword.value.length > 20){
-        lgPasswordError.textContent = "*Password must be less than 20 characters."
-    }else {
-        lgPasswordError.textContent = "";
+        lgPasswordError.textContent = "La contraseña debe tener al menos 8 caracteres."; // Mensaje en español
+    } else if (lgPassword.value.length > 20){
+        lgPasswordError.textContent = "La contraseña debe ser menor a 20 caracteres."; // Mensaje en español
+    } else {
+        lgPasswordError.textContent = ""; // Limpiar mensaje
     }
-})
-
-function checkRequiredLg(inputArr2) {
-    let isRequiredLg = false
-    inputArr2.forEach(function(input){
-        if (input.value.trim() === '') {
-            showError2(input, `*${getFieldNameLg(input)} Por favor, introduzca su información en este campo`)
-            isRequiredLg = true
-        }else {
-            showSuccess2(input)
-        }
-    })
-
-    return isRequiredLg
-}
-
-function getFieldNameLg(input) {
-    return input.id.charAt(0).toUpperCase() + input.id.slice(1)
-}
+});
 
 lgForm.addEventListener('submit', function (e){
-    e.preventDefault()
-
+    e.preventDefault();
     if (!checkRequiredLg([lgEmail, lgPassword])) {
-        checkEmail2(lgEmail)
+        // Aquí puedes agregar más validaciones según sea necesario
     }
-})
+});
+
+// Función para verificar campos requeridos
+function checkRequired(inputArr) {
+    let isRequired = false;
+    inputArr.forEach(function(input) {
+        if (input.value.trim() === '') {
+            showError(input, `*${getFieldName(input)} es requerido`); // Mensaje en español
+            isRequired = true;
+        } else {
+            showSuccess(input);
+        }
+    });
+    return isRequired;
+}
+
+// Función para obtener el nombre del campo
+function getFieldName(input) {
+    return input.id.charAt(0).toUpperCase() + input.id.slice(1);
+}
