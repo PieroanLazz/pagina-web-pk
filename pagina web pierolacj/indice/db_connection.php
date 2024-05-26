@@ -3,7 +3,7 @@
 
 try {
     // Ruta a tu base de datos SQLite
-    $dsn = 'sqlite:"C:\Users\T460S\OneDrive\proyecto x\ pagina-web-pk\lornetss.db'; // Reemplaza 'mi_base_de_datos.sqlite' con el nombre real de tu archivo de base de datos
+    $dsn = 'sqlite:C:\Users\T460S\OneDrive\proyecto x\pagina-web-pk\lornetss.db'; // Reemplaza 'mi_base_de_datos.sqlite' con el nombre real de tu archivo de base de datos
 
     // Crear una instancia de PDO
     $db = new PDO($dsn);
