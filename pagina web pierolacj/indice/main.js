@@ -16,70 +16,72 @@ function showError(input, message) {
     const formControl = input.parentElement;
     formControl.className = 'form-control error';
     const small = formControl.querySelector('small');
-    small.innerText = message; // Mensaje en español
+    small.innerText = message;
 }
 
 function showSuccess(input) {
     const formControl = input.parentElement;
     formControl.className = 'form-control success';
     const small = formControl.querySelector('small');
-    small.innerText = ''; // Limpiar mensaje
+    small.innerText = '';
 }
 
 // Expresión regular para validar el correo electrónico
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Event listeners para el formulario de registro
-const form = document.querySelector('form');
+// Elementos del formulario de registro
+const registerForm = document.getElementById('register-form');
 const username = document.getElementById('username');
-const usernameError = document.querySelector("#username-error");
+const usernameError = document.getElementById("username-error");
 const email = document.getElementById('email');
-const emailError = document.querySelector("#email-error");
+const emailError = document.getElementById("email-error");
 const password = document.getElementById('password');
-const passwordError = document.querySelector("#password-error");
+const passwordError = document.getElementById("password-error");
 
+// Validación en tiempo real para el formulario de registro
 email.addEventListener("input", function() {
     if (!emailRegex.test(email.value)) {
-        emailError.textContent = "El correo electrónico ingresado no es válido."; // Mensaje en español
+        emailError.textContent = "El correo electrónico ingresado no es válido.";
     } else {
-        emailError.textContent = ""; // Limpiar mensaje
+        emailError.textContent = "";
     }
 });
 
 username.addEventListener("input", function() {
     if (username.value.length < 4) {
-        usernameError.textContent = "El nombre de usuario debe tener al menos 8 caracteres."; // Mensaje en español
+        usernameError.textContent = "El nombre de usuario debe tener al menos 4 caracteres.";
     } else if (username.value.length > 20) {
-        usernameError.textContent = "El nombre de usuario debe ser menor a 20 caracteres."; // Mensaje en español
+        usernameError.textContent = "El nombre de usuario debe ser menor a 20 caracteres.";
     } else {
-        usernameError.textContent = ""; // Limpiar mensaje
+        usernameError.textContent = "";
     }
 });
 
 password.addEventListener("input", function() {
     if (password.value.length < 8) {
-        passwordError.textContent = "La contraseña debe tener al menos 8 caracteres."; // Mensaje en español
+        passwordError.textContent = "La contraseña debe tener al menos 8 caracteres.";
     } else if (password.value.length > 20) {
-        passwordError.textContent = "La contraseña debe ser menor a 20 caracteres."; // Mensaje en español
+        passwordError.textContent = "La contraseña debe ser menor a 20 caracteres.";
     } else {
-        passwordError.textContent = ""; // Limpiar mensaje
+        passwordError.textContent = "";
     }
 });
 
-form.addEventListener('submit', async function(e) {
+// Manejador de envío para el formulario de registro
+registerForm.addEventListener('submit', async function(e) {
     e.preventDefault();
     if (!checkRequired([username, email, password])) {
-        // Aquí puedes agregar más validaciones según sea necesario
-        const formData = new FormData(form);
-
+        const formData = new FormData(registerForm);
         try {
-            const response = await fetch('ruta/a/frontend_integration.php', {
+            const response = await fetch('ruta/a/register.php', {
                 method: 'POST',
                 body: formData
             });
 
             if (response.ok) {
                 alert('Usuario registrado exitosamente.');
+                registerForm.reset();
+                container.classList.remove("right-panel-active");
             } else {
                 throw new Error('Hubo un error al registrar el usuario.');
             }
@@ -90,45 +92,46 @@ form.addEventListener('submit', async function(e) {
     }
 });
 
-// Event listeners para el formulario de inicio de sesión
-const lgForm = document.getElementById('login-form');
+// Elementos del formulario de inicio de sesión
+const loginForm = document.getElementById('login-form');
 const lgEmail = document.querySelector('.email-2');
 const lgEmailError = document.querySelector(".email-error-2");
 const lgPassword = document.querySelector('.password-2');
 const lgPasswordError = document.querySelector(".password-error-2");
 
+// Validación en tiempo real para el formulario de inicio de sesión
 lgEmail.addEventListener("input", function() {
     if (!emailRegex.test(lgEmail.value)) {
-        lgEmailError.textContent = "El correo electrónico no es válido."; // Mensaje en español
+        lgEmailError.textContent = "El correo electrónico no es válido.";
     } else {
-        lgEmailError.textContent = ""; // Limpiar mensaje
+        lgEmailError.textContent = "";
     }
 });
 
 lgPassword.addEventListener("input", function() {
     if (lgPassword.value.length < 8) {
-        lgPasswordError.textContent = "La contraseña debe tener al menos 8 caracteres."; // Mensaje en español
+        lgPasswordError.textContent = "La contraseña debe tener al menos 8 caracteres.";
     } else if (lgPassword.value.length > 20) {
-        lgPasswordError.textContent = "La contraseña debe ser menor a 20 caracteres."; // Mensaje en español
+        lgPasswordError.textContent = "La contraseña debe ser menor a 20 caracteres.";
     } else {
-        lgPasswordError.textContent = ""; // Limpiar mensaje
+        lgPasswordError.textContent = "";
     }
 });
 
-lgForm.addEventListener('submit', async function(e) {
+// Manejador de envío para el formulario de inicio de sesión
+loginForm.addEventListener('submit', async function(e) {
     e.preventDefault();
     if (!checkRequired([lgEmail, lgPassword])) {
-        // Aquí puedes agregar más validaciones según sea necesario
-        const formData = new FormData(lgForm);
-
+        const formData = new FormData(loginForm);
         try {
-            const response = await fetch('ruta/a/frontend_integration.php', {
+            const response = await fetch('ruta/a/login.php', {
                 method: 'POST',
                 body: formData
             });
 
             if (response.ok) {
                 alert('Inicio de sesión exitoso.');
+                loginForm.reset();
             } else {
                 throw new Error('Hubo un error al iniciar sesión.');
             }
@@ -141,16 +144,19 @@ lgForm.addEventListener('submit', async function(e) {
 
 // Función para verificar campos requeridos
 function checkRequired(inputArr) {
-    let isRequired = false;
+    let hasError = false;
     inputArr.forEach(function(input) {
-        if (input.value.trim() === '' || input.value.length < 4 || input.value.length > 20) {
-            showError(input, `*${getFieldName(input)} es requerido y debe tener entre 4 y 20 caracteres.`);
-            isRequired = true;
+        if (input.value.trim() === '') {
+            showError(input, `${getFieldName(input)} es requerido.`);
+            hasError = true;
+        } else if (input.value.length < 4 || input.value.length > 20) {
+            showError(input, `${getFieldName(input)} debe tener entre 4 y 20 caracteres.`);
+            hasError = true;
         } else {
             showSuccess(input);
         }
     });
-    return isRequired;
+    return hasError;
 }
 
 // Función para obtener el nombre del campo
