@@ -73,7 +73,7 @@ registerForm.addEventListener('submit', async function(e) {
     if (!checkRequired([username, email, password])) {
         const formData = new FormData(registerForm);
         try {
-            const response = await fetch('/pagina-web-pk/pagina web pierolacj/indice/register.php', { // Cambiado a una ruta genérica
+            const response = await fetch('register.php', { // Cambiado a una ruta genérica
                 method: 'POST',
                 body: formData
             });
@@ -124,7 +124,7 @@ loginForm.addEventListener('submit', async function(e) {
     if (!checkRequired([lgEmail, lgPassword])) {
         const formData = new FormData(loginForm);
         try {
-            const response = await fetch('/pagina-web-pk/pagina web pierolacj/indice/login.php', { // Cambiado a una ruta genérica
+            const response = await fetch('login.php', { // Cambiado a una ruta genérica
                 method: 'POST',
                 body: formData
             });
