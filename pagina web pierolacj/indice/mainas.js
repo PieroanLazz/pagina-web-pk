@@ -73,7 +73,7 @@ registerForm.addEventListener('submit', async function(e) {
     if (!checkRequired([username, email, password])) {
         const formData = new FormData(registerForm);
         try {
-            const response = await fetch('ruta/a/register.php', {
+            const response = await fetch('/pagina-web-pk/pagina web pierolacj/indice/register.php', { // Cambiado a una ruta genérica
                 method: 'POST',
                 body: formData
             });
@@ -124,7 +124,7 @@ loginForm.addEventListener('submit', async function(e) {
     if (!checkRequired([lgEmail, lgPassword])) {
         const formData = new FormData(loginForm);
         try {
-            const response = await fetch('ruta/a/login.php', {
+            const response = await fetch('/pagina-web-pk/pagina web pierolacj/indice/login.php', { // Cambiado a una ruta genérica
                 method: 'POST',
                 body: formData
             });
@@ -149,15 +149,13 @@ function checkRequired(inputArr) {
         if (input.value.trim() === '') {
             showError(input, `${getFieldName(input)} es requerido.`);
             hasError = true;
-        } else if (input.value.length < 4 || input.value.length > 20) {
-            showError(input, `${getFieldName(input)} debe tener entre 4 y 20 caracteres.`);
-            hasError = true;
         } else {
             showSuccess(input);
         }
     });
     return hasError;
 }
+
 
 // Función para obtener el nombre del campo
 function getFieldName(input) {
