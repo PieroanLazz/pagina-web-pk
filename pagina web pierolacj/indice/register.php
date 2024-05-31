@@ -9,11 +9,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     try {
         $db = getDB();
-        $stmt = $db->prepare('INSERT INTO users (username, email, password) VALUES (?, ?, ?)');
+
+        // Preparar y ejecutar la consulta de inserción
+        $stmt = $db->prepare('INSERT INTO users (username, email, password) VALUES (?,?,?)');
         $stmt->execute([$username, $email, $password]);
         echo "Registro exitoso";
     } catch (PDOException $e) {
-        echo "Error: " . $e->getMessage();
+        echo "Error: ". $e->getMessage();
     }
 }
 ?>
