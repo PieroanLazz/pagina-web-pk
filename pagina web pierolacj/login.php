@@ -9,7 +9,7 @@ try {
 
     if ($user && password_verify($_POST['password'], $user['password'])) {
         // Redirigir a la página principal después del inicio de sesión exitoso
-        header("Location: ../index.html");
+        header("Location: /pagina web pierolacj/index.html");
         exit();
     } else {
         echo "Error: Email o contraseña incorrectos.";
