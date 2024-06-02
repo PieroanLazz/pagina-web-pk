@@ -9,7 +9,7 @@ try {
 
     if ($user && password_verify($_POST['password'], $user['password'])) {
         // Redirigir a la página principal después del inicio de sesión exitoso
-        header("Location: /pagina web pierolacj/index.html");
+        header("Location: index.html");
         exit();
     } else {
         echo "Error: Email o contraseña incorrectos.";
@@ -18,3 +18,4 @@ try {
     echo "Error irrecuperable: " . $e->getMessage();
 }
 ?>
+C:\Users\T460S\OneDrive\proyecto x\pagina-web-pk\pagina web pierolacj\contenido
