@@ -18,4 +18,3 @@ try {
     echo "Error irrecuperable: " . $e->getMessage();
 }
 ?>
-C:\Users\T460S\OneDrive\proyecto x\pagina-web-pk\pagina web pierolacj\contenido
