@@ -178,3 +178,21 @@ footer{
 }
 
 
+/*---------------tabla de anime------*/
+.table-transparent {
+  background-color: transparent;
+}
+.table-transparent thead th {
+  background-color: rgba(0, 0, 0, 0.5);
+  color: white;
+}
+.table-transparent tbody tr {
+  background-color: rgba(0, 0, 0, 0.3);
+  color: white;
+}
+.table-transparent tbody tr:nth-child(even) {
+  background-color: rgba(0, 0, 0, 0.4);
+}
+.table-transparent tbody tr td, .table-transparent tbody tr th {
+  color: white;
+}
