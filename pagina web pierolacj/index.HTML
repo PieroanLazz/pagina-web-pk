@@ -23,44 +23,84 @@
   <header class="container-fluid bg-dark d-flex justify-content-center">
     <p class="text-light mb-0 p-2 fs-6">THE ANIME PIOONER</p>
   </header>
-  <nav class="navbar navbar-expand-lg navbar-light bg-light">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="#"><img src="./img/descargar-removebg-preview.png" alt="Logo" width="50" height="50" class="d-inline-block align-text-top"></a>
-        <!-- Botón del menú hamburguesa visible solo en pantallas pequeñas -->
-        <button class="navbar-toggler bg-white d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon" style="background-color: white;"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
-                <li class="nav-item">
-                    <a class="nav-link text-dark" href="#">Hogar</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link text-dark" href="#">Portafolio</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link text-dark" href="#">Redes</a>
-                </li>
-            </ul>
-            <form class="d-flex">
-                <input class="form-control me-2" type="search" placeholder="Buscar" aria-label="Search">
-                <button class="btn btn-outline-dark" type="submit"><i class="bi bi-search"></i></button>
-            </form>
+
+  <div class="navbar">
+    <img src="logo.png" alt="Logo">
+    <input type="text" id="searchInput" placeholder="Buscar...">
+    <div class="hamburger" onclick="toggleMenu()">
+        <div></div>
+        <div></div>
+        <div></div>
+    </div>
+    <div class="menu" id="menu">
+        <a href="index.html">Inicio</a>
+        <a href="portafolio.html">Portafolio</a>
+        <div class="dropdown">
+            <a href="#">Animes</a>
+            <div class="dropdown-content">
+                <div class="genres">
+                    <a href="#" class="genre" onclick="loadGenre('accion')">Acción</a>
+                    <a href="#" class="genre" onclick="loadGenre('aventura')">Aventura</a>
+                    <a href="#" class="genre" onclick="loadGenre('comedia')">Comedia</a>
+                    <a href="#" class="genre" onclick="loadGenre('drama')">Drama</a>
+                </div>
+            </div>
         </div>
     </div>
-</nav>
-<style>
-/* Estilos personalizados para el menú */
-.navbar {
-    background-color: transparent !important;
-    /* Otros estilos personalizados aquí */
-}
+</div>
 
-.nav-link,
-.btn {
-    color: #ffffff !important;
-}
-</style>
+<div id="animeList">
+    <!-- Aquí se mostrarán los resultados de búsqueda -->
+</div>
+
+<script>
+    function toggleMenu() {
+        const menu = document.getElementById('menu');
+        if (menu.style.display === 'flex') {
+            menu.style.display = 'none';
+        } else {
+            menu.style.display = 'flex';
+        }
+    }
+
+    window.addEventListener('resize', () => {
+        const menu = document.getElementById('menu');
+        if (window.innerWidth >= 768) {
+            menu.style.display = 'flex';
+        } else {
+            menu.style.display = 'none';
+        }
+    });
+
+    document.getElementById('searchInput').addEventListener('keyup', function() {
+        const query = this.value.toLowerCase();
+        fetch(`search.php?q=${query}`)
+            .then(response => response.json())
+            .then(data => {
+                const animeList = document.getElementById('animeList');
+                animeList.innerHTML = '';
+                data.forEach(anime => {
+                    const animeItem = document.createElement('div');
+                    animeItem.innerHTML = `<h3>${anime.titulo}</h3><p>${anime.genero}</p><p>${anime.descripcion}</p>`;
+                    animeList.appendChild(animeItem);
+                });
+            });
+    });
+
+    function loadGenre(genre) {
+        fetch(`fetch_animes.php?genre=${genre}`)
+            .then(response => response.json())
+            .then(data => {
+                const animeList = document.getElementById('animeList');
+                animeList.innerHTML = '';
+                data.forEach(anime => {
+                    const animeItem = document.createElement('div');
+                    animeItem.innerHTML = `<h3>${anime.titulo}</h3><p>${anime.genero}</p><p>${anime.descripcion}</p>`;
+                    animeList.appendChild(animeItem);
+                });
+            });
+    }
+</script>
 
   <!----------------------------------------------->
   <!--------------Carrusel De Imagenes---------------------->
@@ -231,22 +271,22 @@
       <div id="tunometecabra" class="py-5 fs-5 text-capitalize">
         <ul class="nav justify-content-center">
           <li class="nav-item">
-         <a class="nav-link active" href="./shonen.html"><button class="button"><span class="button-content">Shounen</span></button></a>
+         <a class="nav-link active" href="./shonen.html"><button class="btn"><span class="button-content">Shounen</span></button></a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" href="./Romance.html"><button class="button"><span class="button-content">Romance</span></button></a>
+            <a class="nav-link" href="./Romance.html"><button class="btn"><span class="button-content">Romance</span></button></a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" href="./ecchi.html"><button class="button"><span class="button-content">Ecchi</span></button></a>
+            <a class="nav-link" href="./ecchi.html"><button class="btn"><span class="button-content">Ecchi</span></button></a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" href="./fantasía.html"><button class="button"><span class="button-content">fantasía</span></button></a>
+            <a class="nav-link" href="./fantasía.html"><button class="btn"><span class="button-content">fantasía</span></button></a>
           </li>
           <li class="nav-item">
-            <a class="nav-link active" href="./seinen.html"><button class="button"><span class="button-content">Seinen</span></button></a>
+            <a class="nav-link active" href="./seinen.html"><button class="btn"><span class="button-content">Seinen</span></button></a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" href="./isekai.html"><button class="button"><span class="button-content">Isekai</span></button></a>
+            <a class="nav-link" href="./isekai.html"><button class="btn"><span class="button-content">Isekai</span></button></a>
           </li>
         </ul>
       </div>
