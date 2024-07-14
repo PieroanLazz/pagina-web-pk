@@ -42,9 +42,17 @@ function loadAnimes() {
             <td>${anime.name}</td>
             <td>${anime.genre}</td>
             <td>${anime.releaseDate}</td>
+            <td><button class="button-delete" onclick="deleteAnime(${index})">Eliminar</button></td>
         `;
         animeList.appendChild(tr);
     });
+}
+
+function deleteAnime(index) {
+    let animes = JSON.parse(localStorage.getItem('animes')) || [];
+    animes.splice(index, 1);
+    localStorage.setItem('animes', JSON.stringify(animes));
+    loadAnimes();
 }
 
 document.addEventListener('DOMContentLoaded', loadAnimes);
