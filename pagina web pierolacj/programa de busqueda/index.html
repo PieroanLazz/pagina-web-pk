@@ -11,12 +11,29 @@
     <form id="animeForm">
         <input type="text" id="animeName" placeholder="Nombre del anime" required>
         <input type="text" id="animeGenre" placeholder="Género del anime" required>
+        <input type="date" id="releaseDate" required>
         <button type="submit">Guardar Anime</button>
     </form>
 
     <h2>Buscar Anime</h2>
     <input type="text" id="searchBar" placeholder="Buscar...">
-    <ul id="animeList"></ul>
+
+    <div class="container">
+        <div class="table-responsive">
+            <table class="table table-striped table-transparent">
+                <thead>
+                    <tr>
+                        <th scope="col">֍</th>
+                        <th scope="col">Anime</th>
+                        <th scope="col">Género</th>
+                        <th scope="col">Fecha de Estreno</th>
+                    </tr>
+                </thead>
+                <tbody id="animeList">
+                </tbody>
+            </table>
+        </div>
+    </div>
 
     <script src="script.js"></script>
 </body>

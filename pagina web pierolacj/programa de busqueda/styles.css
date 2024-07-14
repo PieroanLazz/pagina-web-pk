@@ -11,21 +11,39 @@ form {
     margin-bottom: 20px;
 }
 
-input[type="text"] {
+input[type="text"], input[type="date"] {
     padding: 10px;
     margin-right: 10px;
-    width: 300px;
+    width: 200px;
 }
 
 button {
     padding: 10px;
 }
 
-#animeList {
-    list-style-type: none;
-    padding: 0;
+.container {
+    margin-top: 20px;
 }
 
-#animeList li {
-    padding: 5px 0;
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table th, .table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+}
+
+.table th {
+    background-color: #f2f2f2;
+}
+
+.table tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+.table tr:hover {
+    background-color: #ddd;
 }
