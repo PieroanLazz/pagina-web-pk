@@ -11,6 +11,7 @@ typewriter
   .pauseFor(100)
 
   .start();
+  log
 
 
 
