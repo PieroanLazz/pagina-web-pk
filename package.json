@@ -1,0 +1,21 @@
+{
+  "name": "anime-pioneer-pro",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.13",
+    "lucide": "^1.78.0",
+    "lucide-react": "^1.78.0",
+    "tailwindcss": "^4.3.5"
+  }
+}

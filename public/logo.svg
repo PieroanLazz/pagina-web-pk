@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 120" width="100%" height="100%">
+  <defs>
+    <linearGradient id="cyberGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00d4ff" />
+      <stop offset="50%" stop-color="#7928ca" />
+      <stop offset="100%" stop-color="#ff0080" />
+    </linearGradient>
+    <linearGradient id="neonCyan" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00d4ff" />
+      <stop offset="100%" stop-color="#0088ff" />
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- Icono Hexagonal Estilo Cyber / Anime Streaming -->
+  <g transform="translate(15, 10)">
+    <!-- Hexágono base -->
+    <polygon points="50,5 90,28 90,72 50,95 10,72 10,28" fill="#131722" stroke="url(#cyberGrad)" stroke-width="4" filter="url(#glow)" />
+    <!-- Símbolo Play Estilizado con Shuriken / Destello -->
+    <path d="M42,32 L68,50 L42,68 Z" fill="url(#cyberGrad)" />
+    <!-- Líneas tecnológicas -->
+    <line x1="20" y1="50" x2="35" y2="50" stroke="#00d4ff" stroke-width="3" stroke-linecap="round" />
+    <line x1="72" y1="50" x2="82" y2="50" stroke="#ff0080" stroke-width="3" stroke-linecap="round" />
+  </g>
+
+  <!-- Tipografía del Logo -->
+  <g transform="translate(125, 20)">
+    <!-- "THE ANIME" en pequeño y nítido -->
+    <text x="0" y="24" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="14" letter-spacing="6" fill="#00d4ff">
+      THE ANIME
+    </text>
+    <!-- "PIONEER" grande con degradado -->
+    <text x="0" y="65" font-family="system-ui, -apple-system, sans-serif" font-weight="950" font-size="44" letter-spacing="2" fill="#ffffff">
+      PIONEER<tspan fill="#ff0080">.</tspan>
+    </text>
+    <!-- Badge STREAMING HD -->
+    <rect x="250" y="42" width="95" height="20" rx="6" fill="#ff0080" fill-opacity="0.2" stroke="#ff0080" stroke-width="1.5" />
+    <text x="297" y="56" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="9" letter-spacing="1.5" fill="#ff0080" text-anchor="middle">
+      STREAMING
+    </text>
+  </g>
+</svg>

@@ -1,0 +1,141 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Mis Favoritos — THE ANIME PIONEER" description="Tu lista personalizada de animes favoritos guardados.">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 min-h-[60vh]">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-6 border-b border-white/10">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#e91e63]/10 border border-[#e91e63]/30 text-[#e91e63] text-xs font-semibold mb-2">
+          <span>❤️</span> COLECCIÓN PRIVADA
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-black text-white tracking-tight">
+          Mis Animes Favoritos
+        </h1>
+        <p class="text-sm text-gray-400 mt-1">
+          Guarda tus series preferidas para verlas cuando quieras.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <span id="favCountBadge" class="text-xs font-bold text-gray-300 glass px-3 py-1.5 rounded-xl border border-white/10">
+          0 animes
+        </span>
+        <button
+          id="clearFavoritesBtn"
+          class="text-xs font-semibold text-red-400 hover:text-red-300 hover:bg-red-500/10 px-3 py-1.5 rounded-xl transition-all border border-red-500/20"
+        >
+          Vaciar lista
+        </button>
+      </div>
+    </div>
+
+    <div id="favoritesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-6">
+    </div>
+
+    <div id="emptyState" class="hidden flex-col items-center justify-center py-20 text-center space-y-4">
+      <div class="w-20 h-20 rounded-full glass flex items-center justify-center text-4xl border border-white/10 shadow-2xl">
+        💔
+      </div>
+      <h3 class="text-xl font-bold text-white">Aún no tienes animes favoritos</h3>
+      <p class="text-sm text-gray-400 max-w-sm">
+        Explora nuestro catálogo y presiona el corazón de cualquier anime para guardarlo aquí.
+      </p>
+      <a
+        href="/"
+        class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-gradient-to-r from-[#00d4ff] to-[#e91e63] text-xs font-bold text-white shadow-lg shadow-[#00d4ff]/20 hover:scale-105 transition-all duration-300"
+      >
+        <span>Explorar Catálogo</span>
+        <span>→</span>
+      </a>
+    </div>
+  </div>
+
+  <script>
+    interface FavoriteAnime {
+      mal_id: number;
+      title: string;
+      image: string;
+      score?: number;
+      year?: number;
+    }
+
+    const grid = document.getElementById('favoritesGrid');
+    const emptyState = document.getElementById('emptyState');
+    const badge = document.getElementById('favCountBadge');
+    const clearBtn = document.getElementById('clearFavoritesBtn');
+
+    function loadFavorites(): FavoriteAnime[] {
+      try {
+        return JSON.parse(localStorage.getItem('anime_favorites') || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function renderFavorites() {
+      if (!grid || !emptyState || !badge) return;
+      const favs = loadFavorites();
+      badge.textContent = `${favs.length} animes`;
+
+      if (favs.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        emptyState.classList.add('flex');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      emptyState.classList.remove('flex');
+
+      grid.innerHTML = favs.map((anime) => `
+        <div class="group relative rounded-2xl overflow-hidden glass transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl hover:shadow-[#00d4ff]/10 hover:border-[#00d4ff]/40 flex flex-col h-full border border-white/5">
+          <div class="relative aspect-[3/4] overflow-hidden bg-[#131722]">
+            <img src="${anime.image}" alt="${anime.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+            <button
+              onclick="window.removeFavorite(${anime.mal_id})"
+              class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-black/70 backdrop-blur-md text-red-400 hover:text-white hover:bg-red-500 flex items-center justify-center text-xs transition-colors shadow-lg border border-white/10"
+              title="Eliminar de favoritos"
+            >
+              ✕
+            </button>
+            ${anime.score ? `
+              <div class="absolute bottom-2.5 left-2.5 bg-black/70 backdrop-blur-md px-2 py-0.5 rounded-md text-[11px] font-bold text-yellow-400 border border-yellow-500/20">
+                ★ ${anime.score}
+              </div>
+            ` : ''}
+          </div>
+          <div class="p-3.5 flex flex-col flex-grow justify-between gap-2">
+            <h3 class="font-bold text-sm text-white line-clamp-1 group-hover:text-[#00d4ff] transition-colors" title="${anime.title}">
+              ${anime.title}
+            </h3>
+            <a
+              href="/anime/${anime.mal_id}"
+              class="w-full text-center py-2 px-3 rounded-xl bg-white/5 hover:bg-gradient-to-r hover:from-[#00d4ff] hover:to-[#0f3460] text-xs font-semibold text-gray-200 hover:text-white transition-all border border-white/5"
+            >
+              Ver Detalles
+            </a>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    (window as any).removeFavorite = function (id: number) {
+      let favs = loadFavorites();
+      favs = favs.filter((f) => f.mal_id !== id);
+      localStorage.setItem('anime_favorites', JSON.stringify(favs));
+      renderFavorites();
+    };
+
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        if (confirm('¿Seguro que deseas vaciar tu lista de favoritos?')) {
+          localStorage.removeItem('anime_favorites');
+          renderFavorites();
+        }
+      });
+    }
+
+    renderFavorites();
+  </script>
+</Layout>

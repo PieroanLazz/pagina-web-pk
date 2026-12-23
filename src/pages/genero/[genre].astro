@@ -1,0 +1,89 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import AnimeCard from '../../components/AnimeCard.astro';
+import { FALLBACK_ANIMES } from '../../lib/jikan';
+
+export function getStaticPaths() {
+  const genres = [
+    { slug: 'shounen', name: 'Shounen', emoji: '🔥', desc: 'Acción desenfrenada, superación y batallas épicas.' },
+    { slug: 'romance', name: 'Romance', emoji: '💕', desc: 'Historias de amor, comedia romántica y emociones a flor de piel.' },
+    { slug: 'action', name: 'Acción', emoji: '⚡', desc: 'Combates intensos, artes marciales y adrenalina pura.' },
+    { slug: 'fantasy', name: 'Fantasía', emoji: '✨', desc: 'Mundos mágicos, criaturas míticas y leyendas heroicas.' },
+    { slug: 'sci-fi', name: 'Ciencia Ficción', emoji: '🚀', desc: 'Futurismo, cyberpunk, mechas y tecnologías avanzadas.' },
+    { slug: 'adventure', name: 'Aventura', emoji: '🗺️', desc: 'Grandes travesías por tierras desconocidas e inexploradas.' },
+    { slug: 'drama', name: 'Drama', emoji: '🎭', desc: 'Historias profundas con giros impactantes y gran carga emocional.' },
+    { slug: 'isekai', name: 'Isekai', emoji: '🌀', desc: 'Viajes a mundos paralelos con segundas oportunidades de vida.' },
+  ];
+
+  return genres.map((g) => ({
+    params: { genre: g.slug },
+    props: { genreInfo: g },
+  }));
+}
+
+const { genreInfo } = Astro.props;
+
+// Filtrar animes que pertenezcan a este género o coincidan de forma temática
+const filteredAnimes = FALLBACK_ANIMES.filter((a) =>
+  a.genres.some((g) => g.name.toLowerCase().includes(genreInfo.slug.toLowerCase()))
+);
+
+// Si hay pocos, completamos con animes populares para que siempre luzca lleno
+const displayAnimes = filteredAnimes.length > 0 ? filteredAnimes : FALLBACK_ANIMES.slice(0, 6);
+---
+
+<Layout title={`${genreInfo.name} — THE ANIME PIONEER`} description={genreInfo.desc}>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <!-- Encabezado de Categoría -->
+    <div class="mb-10 text-center sm:text-left pb-6 border-b border-white/10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#00d4ff]/10 border border-[#00d4ff]/30 text-[#00d4ff] text-xs font-semibold mb-2">
+          <span>{genreInfo.emoji}</span> GÉNERO SELECCIONADO
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-black text-white tracking-tight">
+          Animes de {genreInfo.name}
+        </h1>
+        <p class="text-sm text-gray-400 mt-2 max-w-xl">
+          {genreInfo.desc}
+        </p>
+      </div>
+
+      <a href="/" class="text-xs font-semibold text-gray-400 hover:text-[#00d4ff] transition-colors">
+        ← Volver al Inicio
+      </a>
+    </div>
+
+    <!-- Navegación rápida de otros géneros -->
+    <div class="flex items-center gap-2 overflow-x-auto pb-6 mb-8 scrollbar-none border-b border-white/5">
+      <span class="text-xs uppercase font-bold text-gray-500 flex-shrink-0">Explorar otros:</span>
+      {[
+        { slug: 'shounen', label: '🔥 Shounen' },
+        { slug: 'romance', label: '💕 Romance' },
+        { slug: 'action', label: '⚡ Acción' },
+        { slug: 'fantasy', label: '✨ Fantasía' },
+        { slug: 'sci-fi', label: '🚀 Sci-Fi' },
+        { slug: 'adventure', label: '🗺️ Aventura' },
+        { slug: 'drama', label: '🎭 Drama' },
+        { slug: 'isekai', label: '🌀 Isekai' },
+      ].map((tab) => (
+        <a
+          href={`/genero/${tab.slug}`}
+          class={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all flex-shrink-0 ${
+            tab.slug === genreInfo.slug
+              ? 'bg-[#00d4ff] text-black font-bold shadow-lg shadow-[#00d4ff]/25'
+              : 'glass text-gray-300 hover:text-white hover:border-[#00d4ff]/40'
+          }`}
+        >
+          {tab.label}
+        </a>
+      ))}
+    </div>
+
+    <!-- Lista de Animes Filtrados -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-6">
+      {displayAnimes.map((anime) => (
+        <AnimeCard anime={anime} />
+      ))}
+    </div>
+  </div>
+</Layout>
