@@ -1,0 +1,623 @@
+---
+/**
+ * Reproductor de Video Profesional - Estilo TioAnime/Sololatino
+ * Soporta: Iframe embeds, HLS (.m3u8), MP4 directo, YouTube, Dailymotion
+ * Multi-servidor con fallback automático
+ */
+import { ANIME_IMAGE_JS } from '../lib/images';
+
+interface Props {
+  animeId: string;
+  episodeNumber: number;
+  animeTitle: string;
+  servers: Array<{
+    id: string;
+    name: string;
+    type: 'iframe' | 'hls' | 'mp4' | 'youtube' | 'dailymotion';
+    url: string;
+    headers?: Record<string, string>;
+  }>;
+  currentServerIndex?: number;
+  onServerChange?: (index: number) => void;
+  onError?: (serverIndex: number, error: Error) => void;
+  autoPlay?: boolean;
+}
+
+const {
+  animeId,
+  episodeNumber,
+  animeTitle,
+  servers,
+  currentServerIndex = 0,
+  autoPlay = false,
+} = Astro.props;
+
+const currentServer = servers[currentServerIndex];
+const serverId = `player-${animeId}-ep${episodeNumber}`;
+---
+
+<div id={serverId} class="video-player-container relative w-full aspect-video bg-black rounded-2xl overflow-hidden glass border border-white/10">
+  <!-- Overlay de carga -->
+  <div id={`${serverId}-loading`} class="absolute inset-0 flex items-center justify-center z-20 bg-black/80 backdrop-blur-sm transition-opacity duration-300">
+    <div class="text-center space-y-4">
+      <div class="w-12 h-12 border-4 border-[#00d4ff] border-t-transparent rounded-full animate-spin mx-auto"></div>
+      <p class="text-white font-medium">Cargando {currentServer.name}...</p>
+      <p class="text-xs text-gray-400">Servidor {currentServerIndex + 1} de {servers.length}</p>
+    </div>
+  </div>
+
+  <!-- Overlay de error -->
+  <div id={`${serverId}-error`} class="hidden absolute inset-0 flex flex-col items-center justify-center z-20 bg-black/90 backdrop-blur-sm p-8 text-center space-y-4">
+    <svg class="w-16 h-16 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+    </svg>
+    <div class="space-y-2 max-w-md">
+      <h3 class="text-lg font-bold text-white">Error al cargar el video</h3>
+      <p class="text-gray-400 text-sm">El servidor <strong class="text-white">{currentServer.name}</strong> no está disponible.</p>
+      <div class="flex items-center justify-center gap-2 pt-2">
+        <button 
+          onclick="window.retryServer('{serverId}', {currentServerIndex})"
+          class="px-4 py-2 bg-[#00d4ff] text-black font-bold rounded-lg hover:bg-[#00f5ff] transition-colors text-sm"
+        >
+          Reintentar
+        </button>
+        <button 
+          onclick="window.nextServer('{serverId}')"
+          class="px-4 py-2 glass text-white font-bold rounded-lg hover:bg-white/10 transition-colors text-sm border border-white/10"
+        >
+          Siguiente Servidor
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reproductor principal (se inyecta via JS) -->
+  <div id={`${serverId}-player`} class="absolute inset-0 w-full h-full"></div>
+
+  <!-- Controles personalizados overlay -->
+  <div id={`${serverId}-controls`} class="hidden absolute bottom-0 left-0 right-0 z-10 bg-gradient-to-t from-black/90 via-black/40 to-transparent p-4 transition-opacity duration-200">
+    <div class="flex items-center gap-3">
+      <button id={`${serverId}-playpause`} class="w-10 h-10 rounded-full bg-white/10 backdrop-blur flex items-center justify-center text-white hover:bg-white/20 transition-colors">
+        <svg id={`${serverId}-playicon`} class="w-5 h-5 ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <input 
+        type="range" 
+        id={`${serverId}-progress`} 
+        min="0" max="100" value="0"
+        class="flex-1 h-1.5 bg-white/20 rounded-full appearance-none accent-[#00d4ff] cursor-pointer"
+      />
+      <span id={`${serverId}-time`} class="text-xs text-gray-300 font-mono w-24 text-right">0:00 / 0:00</span>
+      <button id={`${serverId}-fullscreen`} class="w-10 h-10 rounded-full bg-white/10 backdrop-blur flex items-center justify-center text-white hover:bg-white/20 transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 8l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Selector de servidor (flotante) -->
+  <div class="absolute top-3 right-3 z-30 flex items-center gap-2">
+    <select 
+      id={`${serverId}-server-select`}
+      class="bg-black/80 backdrop-blur border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white font-medium focus:outline-none focus:border-[#00d4ff] appearance-none cursor-pointer"
+      onchange="window.switchServer('{serverId}', this.value)"
+    >
+      {servers.map((s, i) => (
+        <option value={i.toString()} selected={i === currentServerIndex}>
+          {s.name}
+        </option>
+      ))}
+    </select>
+  </div>
+
+  <!-- Indicador de calidad -->
+  <div class="absolute top-3 left-3 z-30">
+    <span class="px-2 py-1 bg-black/70 backdrop-blur rounded text-[10px] font-bold text-[#00d4ff] border border-[#00d4ff]/30 uppercase tracking-wider">
+      HD
+    </span>
+    <span class="ml-1 px-2 py-1 bg-black/70 backdrop-blur rounded text-[10px] font-bold text-gray-300 border border-white/10 uppercase tracking-wider">
+      SUB
+    </span>
+  </div>
+
+  <!-- Botón modo cine -->
+  <button 
+    id={`${serverId}-cinema`}
+    class="absolute top-3 right-40 z-30 px-3 py-1.5 bg-black/70 backdrop-blur border border-white/10 rounded-lg text-xs font-medium text-gray-300 hover:text-white hover:bg-white/10 transition-all flex items-center gap-1.5"
+    onclick="window.toggleCinemaMode('{serverId}')"
+  >
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+    <span>Cine</span>
+  </button>
+</div>
+
+<!-- Capa modo cine (global) -->
+<div id="cinema-overlay" class="fixed inset-0 bg-black/95 z-40 hidden transition-opacity duration-300 pointer-events-none"></div>
+
+<script>
+  // Inyectar CSS del reproductor si no existe
+  if (!document.getElementById('video-player-styles')) {
+    const style = document.createElement('style');
+    style.id = 'video-player-styles';
+    style.textContent = `
+      .video-player-container:hover #${serverId}-controls { opacity: 1; }
+      .video-player-container #${serverId}-controls { opacity: 0; }
+      .video-player-container:hover #${serverId}-progress { opacity: 1; }
+      .video-player-container #${serverId}-progress { opacity: 0; transition: opacity 0.2s; }
+      ::-webkit-media-controls { display: none !important; }
+      video::-webkit-media-controls { display: none !important; }
+      .cinema-mode #cinema-overlay { display: block !important; }
+      .cinema-mode .video-player-container { z-index: 50 !important; position: relative; }
+      .server-loading { pointer-events: none; }
+    `;
+    document.head.appendChild(style);
+  }
+
+  // ──────────────────────────────────────────────
+  // CLASE PRINCIPAL DEL REPRODUCTOR
+  // ──────────────────────────────────────────────
+  class AnimePlayer {
+    constructor(containerId, servers, startIndex = 0, autoPlay = false) {
+      this.containerId = containerId;
+      this.servers = servers;
+      this.currentIndex = startIndex;
+      this.autoPlay = autoPlay;
+      this.player = null;
+      this.playerType = null;
+      this.hls = null;
+      this.isPlaying = false;
+      this.duration = 0;
+      
+      this.elements = {
+        container: document.getElementById(containerId),
+        player: document.getElementById(`${containerId}-player`),
+        loading: document.getElementById(`${containerId}-loading`),
+        error: document.getElementById(`${containerId}-error`),
+        controls: document.getElementById(`${containerId}-controls`),
+        playBtn: document.getElementById(`${containerId}-playpause`),
+        playIcon: document.getElementById(`${containerId}-playicon`),
+        progress: document.getElementById(`${containerId}-progress`),
+        time: document.getElementById(`${containerId}-time`),
+        fullscreen: document.getElementById(`${containerId}-fullscreen`),
+        serverSelect: document.getElementById(`${containerId}-server-select`),
+        cinemaBtn: document.getElementById(`${containerId}-cinema`),
+      };
+      
+      this.cinemaOverlay = document.getElementById('cinema-overlay');
+      this.cinemaMode = false;
+      
+      this.init();
+    }
+    
+    init() {
+      this.bindEvents();
+      this.loadServer(this.currentIndex);
+    }
+    
+    bindEvents() {
+      // Controles de reproducción
+      this.elements.playBtn?.addEventListener('click', () => this.togglePlay());
+      this.elements.progress?.addEventListener('input', (e) => this.seek(e.target.value));
+      this.elements.fullscreen?.addEventListener('click', () => this.toggleFullscreen());
+      this.elements.serverSelect?.addEventListener('change', (e) => this.switchServer(parseInt(e.target.value)));
+      this.elements.cinemaBtn?.addEventListener('click', () => this.toggleCinema());
+      
+      // Teclado
+      this.elements.container?.addEventListener('keydown', (e) => this.handleKeydown(e));
+      this.elements.container?.addEventListener('click', (e) => {
+        if (e.target === this.elements.player) this.togglePlay();
+      });
+      
+      // Hover controles
+      this.elements.container?.addEventListener('mouseenter', () => {
+        this.elements.controls.style.opacity = '1';
+      });
+      this.elements.container?.addEventListener('mouseleave', () => {
+        if (this.isPlaying) this.elements.controls.style.opacity = '0';
+      });
+    }
+    
+    async loadServer(index) {
+      if (index < 0 || index >= this.servers.length) return;
+      
+      this.currentIndex = index;
+      const server = this.servers[index];
+      
+      // Actualizar UI
+      this.showLoading(true);
+      this.hideError();
+      this.elements.serverSelect.value = index.toString();
+      
+      // Limpiar reproductor anterior
+      this.destroyPlayer();
+      
+      try {
+        await this.createPlayer(server);
+        this.showLoading(false);
+      } catch (err) {
+        console.error('Error loading server:', err);
+        this.showError(server);
+      }
+    }
+    
+    async createPlayer(server) {
+      this.playerType = server.type;
+      const container = this.elements.player;
+      container.innerHTML = '';
+      
+      switch (server.type) {
+        case 'iframe':
+          this.createIframePlayer(server);
+          break;
+        case 'hls':
+          await this.createHLSPlayer(server);
+          break;
+        case 'mp4':
+          this.createMP4Player(server);
+          break;
+        case 'youtube':
+          this.createYouTubePlayer(server);
+          break;
+        case 'dailymotion':
+          this.createDailymotionPlayer(server);
+          break;
+        default:
+          this.createIframePlayer(server);
+      }
+    }
+    
+    createIframePlayer(server) {
+      const iframe = document.createElement('iframe');
+      iframe.src = server.url;
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+      iframe.allowFullscreen = true;
+      iframe.style.cssText = 'width:100%;height:100%;border:none;background:black;';
+      iframe.onload = () => this.onPlayerReady();
+      this.elements.player.appendChild(iframe);
+      this.player = iframe;
+    }
+    
+    async createHLSPlayer(server) {
+      // Cargar HLS.js dinámicamente
+      if (!window.Hls) {
+        await this.loadScript('https://cdn.jsdelivr.net/npm/hls.js@latest/dist/hls.min.js');
+      }
+      
+      const video = document.createElement('video');
+      video.controls = true;
+      video.style.cssText = 'width:100%;height:100%;background:black;';
+      video.playsInline = true;
+      video.crossOrigin = 'anonymous';
+      
+      if (this.autoPlay) video.autoplay = true;
+      if (video.autoplay) video.muted = true;
+      
+      this.elements.player.appendChild(video);
+      this.player = video;
+      
+      if (window.Hls.isSupported()) {
+        this.hls = new window.Hls({
+          enableWorker: true,
+          lowLatencyMode: true,
+          startLevel: -1,
+        });
+        this.hls.loadSource(server.url);
+        this.hls.attachMedia(video);
+        this.hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
+          this.onPlayerReady();
+          if (this.autoPlay) video.play().catch(() => video.muted = true);
+        });
+        this.hls.on(window.Hls.Events.ERROR, (event, data) => {
+          if (data.fatal) this.handleError(new Error('HLS Error: ' + data.type));
+        });
+      } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+        video.src = server.url;
+        video.addEventListener('loadedmetadata', () => this.onPlayerReady());
+      } else {
+        throw new Error('HLS not supported');
+      }
+      
+      this.bindVideoEvents(video);
+    }
+    
+    createMP4Player(server) {
+      const video = document.createElement('video');
+      video.src = server.url;
+      video.controls = true;
+      video.style.cssText = 'width:100%;height:100%;background:black;';
+      video.playsInline = true;
+      video.crossOrigin = 'anonymous';
+      video.preload = 'metadata';
+      
+      if (this.autoPlay) {
+        video.autoplay = true;
+        video.muted = true;
+      }
+      
+      this.elements.player.appendChild(video);
+      this.player = video;
+      
+      video.addEventListener('loadedmetadata', () => this.onPlayerReady());
+      video.addEventListener('error', () => this.handleError(new Error('MP4 load failed')));
+      
+      this.bindVideoEvents(video);
+    }
+    
+    createYouTubePlayer(server) {
+      // Extraer video ID de varias URLs de YouTube
+      const videoId = this.extractYouTubeId(server.url);
+      const embedUrl = `https://www.youtube.com/embed/${videoId}?autoplay=${this.autoPlay ? 1 : 0}&controls=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`;
+      
+      const iframe = document.createElement('iframe');
+      iframe.src = embedUrl;
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      iframe.allowFullscreen = true;
+      iframe.style.cssText = 'width:100%;height:100%;border:none;background:black;';
+      iframe.onload = () => this.onPlayerReady();
+      this.elements.player.appendChild(iframe);
+      this.player = iframe;
+    }
+    
+    createDailymotionPlayer(server) {
+      const videoId = this.extractDailymotionId(server.url);
+      const embedUrl = `https://www.dailymotion.com/embed/video/${videoId}?autoplay=${this.autoPlay ? 1 : 0}&mute=${this.autoPlay ? 1 : 0}&ui-highlight=00d4ff`;
+      
+      const iframe = document.createElement('iframe');
+      iframe.src = embedUrl;
+      iframe.allow = 'autoplay; fullscreen';
+      iframe.allowFullscreen = true;
+      iframe.style.cssText = 'width:100%;height:100%;border:none;background:black;';
+      iframe.onload = () => this.onPlayerReady();
+      this.elements.player.appendChild(iframe);
+      this.player = iframe;
+    }
+    
+    bindVideoEvents(video) {
+      video.addEventListener('play', () => { this.isPlaying = true; this.updatePlayIcon(); });
+      video.addEventListener('pause', () => { this.isPlaying = false; this.updatePlayIcon(); });
+      video.addEventListener('timeupdate', () => this.updateProgress());
+      video.addEventListener('loadedmetadata', () => { this.duration = video.duration; this.updateTime(); });
+      video.addEventListener('ended', () => { this.isPlaying = false; this.updatePlayIcon(); this.onEpisodeEnd(); });
+      video.addEventListener('waiting', () => this.showLoading(true));
+      video.addEventListener('playing', () => this.showLoading(false));
+      video.addEventListener('error', (e) => this.handleError(new Error('Video error: ' + video.error?.message)));
+    }
+    
+    onPlayerReady() {
+      this.showLoading(false);
+      if (this.autoPlay && this.player?.play) {
+        const playPromise = this.player.play();
+        if (playPromise) playPromise.catch(() => { if (this.player) this.player.muted = true; });
+      }
+    }
+    
+    handleError(error) {
+      console.error('Player error:', error);
+      this.showError(this.servers[this.currentIndex]);
+      if (window.onPlayerError) window.onPlayerError(this.currentIndex, error);
+    }
+    
+    onEpisodeEnd() {
+      // Auto-siguiente episodio
+      if (window.onEpisodeEnd) window.onEpisodeEnd(this.currentIndex);
+    }
+    
+    // ──────────────────────────────────────────────
+    // CONTROLES
+    // ──────────────────────────────────────────────
+    
+    togglePlay() {
+      if (!this.player) return;
+      
+      if (this.player.tagName === 'VIDEO') {
+        if (this.isPlaying) this.player.pause(); else this.player.play().catch(() => this.player.muted = true);
+      } else if (this.player.tagName === 'IFRAME') {
+        // Para iframes, postMessage a YouTube player API si está disponible
+        this.player.contentWindow?.postMessage('{"event":"command","func":"playVideo"}', '*');
+        this.isPlaying = !this.isPlaying;
+        this.updatePlayIcon();
+      }
+    }
+    
+    seek(percent) {
+      if (!this.player || this.player.tagName !== 'VIDEO') return;
+      this.player.currentTime = (percent / 100) * this.duration;
+    }
+    
+    updateProgress() {
+      if (!this.player || this.player.tagName !== 'VIDEO' || !this.duration) return;
+      const percent = (this.player.currentTime / this.duration) * 100;
+      this.elements.progress.value = percent;
+      this.updateTime();
+    }
+    
+    updateTime() {
+      if (!this.player || this.player.tagName !== 'VIDEO') return;
+      const format = (s) => {
+        const m = Math.floor(s / 60);
+        const sec = Math.floor(s % 60).toString().padStart(2, '0');
+        return `${m}:${sec}`;
+      };
+      this.elements.time.textContent = `${format(this.player.currentTime)} / ${format(this.duration)}`;
+    }
+    
+    updatePlayIcon() {
+      if (!this.elements.playIcon) return;
+      this.elements.playIcon.innerHTML = this.isPlaying 
+        ? '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>'
+        : '<path d="M8 5v14l11-7z"/>';
+    }
+    
+    toggleFullscreen() {
+      const container = this.elements.container;
+      if (!container) return;
+      
+      if (!document.fullscreenElement) {
+        container.requestFullscreen().catch(console.error);
+      } else {
+        document.exitFullscreen();
+      }
+    }
+    
+    toggleCinema() {
+      this.cinemaMode = !this.cinemaMode;
+      document.body.classList.toggle('cinema-mode', this.cinemaMode);
+      this.cinemaOverlay.classList.toggle('hidden', !this.cinemaMode);
+      this.elements.container.classList.toggle('cinema-active', this.cinemaMode);
+      this.elements.cinemaBtn.innerHTML = this.cinemaMode 
+        ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg><span>Normal</span>'
+        : '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg><span>Cine</span>';
+    }
+    
+    switchServer(index) {
+      if (index === this.currentIndex) return;
+      this.loadServer(index);
+      if (window.onServerChange) window.onServerChange(index);
+    }
+    
+    // ──────────────────────────────────────────────
+    // UTILIDADES
+    // ──────────────────────────────────────────────
+    
+    showLoading(show) {
+      this.elements.loading.style.opacity = show ? '1' : '0';
+      this.elements.loading.style.pointerEvents = show ? 'auto' : 'none';
+      if (!show) this.elements.loading.style.display = 'none'; else this.elements.loading.style.display = 'flex';
+    }
+    
+    showError(server) {
+      this.showLoading(false);
+      this.elements.error.classList.remove('hidden');
+      this.elements.error.querySelector('strong').textContent = server.name;
+    }
+    
+    hideError() {
+      this.elements.error.classList.add('hidden');
+    }
+    
+    destroyPlayer() {
+      if (this.hls) {
+        this.hls.destroy();
+        this.hls = null;
+      }
+      if (this.player) {
+        if (this.player.tagName === 'VIDEO') {
+          this.player.pause();
+          this.player.src = '';
+          this.player.removeAttribute('src');
+          this.player.load();
+        }
+        this.player.remove();
+        this.player = null;
+      }
+      this.elements.player.innerHTML = '';
+    }
+    
+    handleKeydown(e) {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      switch (e.code) {
+        case 'Space': e.preventDefault(); this.togglePlay(); break;
+        case 'ArrowLeft': this.seekRelative(-10); break;
+        case 'ArrowRight': this.seekRelative(10); break;
+        case 'ArrowUp': this.changeVolume(0.1); break;
+        case 'ArrowDown': this.changeVolume(-0.1); break;
+        case 'KeyF': this.toggleFullscreen(); break;
+        case 'KeyC': this.toggleCinema(); break;
+        case 'KeyM': this.toggleMute(); break;
+      }
+    }
+    
+    seekRelative(seconds) {
+      if (this.player && this.player.tagName === 'VIDEO') {
+        this.player.currentTime = Math.max(0, Math.min(this.duration, this.player.currentTime + seconds));
+      }
+    }
+    
+    changeVolume(delta) {
+      if (this.player && this.player.tagName === 'VIDEO') {
+        this.player.volume = Math.max(0, Math.min(1, this.player.volume + delta));
+      }
+    }
+    
+    toggleMute() {
+      if (this.player && this.player.tagName === 'VIDEO') {
+        this.player.muted = !this.player.muted;
+      }
+    }
+    
+    extractYouTubeId(url) {
+      const regex = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+      const match = url.match(regex);
+      return match ? match[1] : '';
+    }
+    
+    extractDailymotionId(url) {
+      const regex = /dailymotion\.com\/video\/([^_]+)/;
+      const match = url.match(regex);
+      return match ? match[1] : '';
+    }
+    
+    loadScript(src) {
+      return new Promise((resolve, reject) => {
+        if (document.querySelector(`script[src="${src}"]`)) return resolve();
+        const script = document.createElement('script');
+        script.src = src;
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.appendChild(script);
+      });
+    }
+  }
+  
+  // ──────────────────────────────────────────────
+  // FUNCIONES GLOBALES PARA BOTONES
+  // ──────────────────────────────────────────────
+  
+  window.animePlayers = window.animePlayers || {};
+  
+  // Inicializar cuando el contenedor esté listo
+  function initPlayer(containerId, servers, startIndex, autoPlay) {
+    if (window.animePlayers[containerId]) {
+      window.animePlayers[containerId].destroyPlayer();
+    }
+    window.animePlayers[containerId] = new AnimePlayer(containerId, servers, startIndex, autoPlay);
+  }
+  
+  window.switchServer = function(containerId, index) {
+    const player = window.animePlayers[containerId];
+    if (player) player.switchServer(parseInt(index));
+  };
+  
+  window.nextServer = function(containerId) {
+    const player = window.animePlayers[containerId];
+    if (player && player.currentIndex < player.servers.length - 1) {
+      player.switchServer(player.currentIndex + 1);
+    }
+  };
+  
+  window.retryServer = function(containerId, index) {
+    const player = window.animePlayers[containerId];
+    if (player) player.loadServer(index);
+  };
+  
+  window.toggleCinemaMode = function(containerId) {
+    const player = window.animePlayers[containerId];
+    if (player) player.toggleCinema();
+  };
+  
+  // Auto-inicializar al cargar
+  document.addEventListener('DOMContentLoaded', () => {
+    const container = document.getElementById('{serverId}');
+    if (container && !window.animePlayers['{serverId}']) {
+      initPlayer('{serverId}', {JSON.stringify(servers).replace(/"/g, '&quot;')}, {currentServerIndex}, {autoPlay.toString()});
+    }
+  });
+  
+  // Re-inicializar en navegación SPA (Astro)
+  window.addEventListener('astro:after-swap', () => {
+    const container = document.getElementById('{serverId}');
+    if (container && !window.animePlayers['{serverId}']) {
+      initPlayer('{serverId}', {JSON.stringify(servers).replace(/"/g, '&quot;')}, {currentServerIndex}, {autoPlay.toString()});
+    }
+  });
+</script>
+
+{ANIME_IMAGE_JS}

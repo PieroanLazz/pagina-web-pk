@@ -1,0 +1,453 @@
+---
+/**
+ * Dashboard Profesional - Estilo TioAnime/Sololatino
+ * Continue Watching, Favoritos, Historial, Estadísticas, Perfil
+ */
+import Layout from '../layouts/Layout.astro';
+import AnimeCard from '../components/AnimeCard.astro';
+import { FALLBACK_ANIMES } from '../lib/jikan';
+import { getAnimeImages, GENRE_STYLES } from '../lib/images';
+---
+
+<Layout title="Dashboard — THE ANIME PIONEER" description="Tu panel de control: continuar viendo, favoritos, historial y estadísticas.">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header con Avatar y Stats Rápidos -->
+    <div class="glass-strong rounded-3xl p-6 sm:p-8 border border-white/10 mb-8 relative overflow-hidden">
+      <div class="absolute inset-0 bg-gradient-to-br from-[#00d4ff]/10 via-transparent to-[#e91e63]/10"></div>
+      <div class="absolute top-0 right-0 w-72 h-72 bg-gradient-to-bl from-[#00d4ff]/20 to-transparent rounded-full blur-3xl"></div>
+      
+      <div class="relative flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <div class="flex items-center gap-4">
+          <div class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-gradient-to-br from-[#00d4ff] to-[#e91e63] border-2 border-white/20 shadow-xl shadow-[#00d4ff]/20">
+            <svg class="w-full h-full text-white opacity-80" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">Pionero</h1>
+            <p class="text-sm text-gray-400 mt-1">Miembro desde <span id="memberSince" class="text-[#00d4ff]">Enero 2025</span></p>
+            <div class="flex items-center gap-3 mt-2">
+              <span class="px-3 py-1 bg-[#00d4ff]/20 text-[#00d4ff] text-xs font-bold rounded-full border border-[#00d4ff]/30">PREMIUM</span>
+              <span class="px-3 py-1 bg-[#e91e63]/20 text-[#e91e63] text-xs font-bold rounded-full border border-[#e91e63]/30">HD STREAMING</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="flex items-center gap-3 flex-wrap">
+          <a href="/favoritos" class="btn-ghost">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path></svg>
+            <span>Favoritos</span>
+          </a>
+          <button class="btn-primary hidden sm:flex items-center gap-2">
+            <svg class="w-4 h-4 fill-white" viewBox="0 0 24 24"><path d="M11 17h10v-2h-10v2zm-7 1h16v-2H4v2zm0-7h16v-2H4v2zM3 5h8V3H3v2zm10.59-2.41l-2.88 2.88 1.41 1.41 2.88-2.88-1.41-1.41zM8 15.59l2.88-2.88 1.41 1.41-2.88 2.88-1.41-1.41zM20 4h-8v2h8V4zm0 12h-8v2h8v-2zM4 13h8v-2H4v2zm0 8h8v-2H4v2z"/></svg>
+            <span>Configuración</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Estadísticas Principales -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8" id="statsGrid">
+      <div class="stat-card glass-strong rounded-2xl p-5 border border-white/10 group">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs text-gray-400 uppercase font-bold tracking-wider">Animes Vistos</p>
+            <h3 class="text-3xl font-black text-white" id="statWatched">0</h3>
+          </div>
+          <div class="w-14 h-14 rounded-2xl bg-[#00d4ff]/10 flex items-center justify-center text-[#00d4ff] group-hover:scale-110 transition-transform">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+          </div>
+        </div>
+        <div class="mt-3 h-1.5 bg-white/10 rounded-full overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-[#00d4ff] to-[#e91e63] rounded-full" style="width: 0%" id="statWatchedBar"></div>
+        </div>
+      </div>
+      
+      <div class="stat-card glass-strong rounded-2xl p-5 border border-white/10 group">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs text-gray-400 uppercase font-bold tracking-wider">Episodios Vistos</p>
+            <h3 class="text-3xl font-black text-white" id="statEpisodes">0</h3>
+          </div>
+          <div class="w-14 h-14 rounded-2xl bg-[#e91e63]/10 flex items-center justify-center text-[#e91e63] group-hover:scale-110 transition-transform">
+            <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18 21.21L12 17.77L6 21.21L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
+          </div>
+        </div>
+        <div class="mt-3 h-1.5 bg-white/10 rounded-full overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-[#e91e63] to-[#ff6b9d] rounded-full" style="width: 0%" id="statEpisodesBar"></div>
+        </div>
+      </div>
+      
+      <div class="stat-card glass-strong rounded-2xl p-5 border border-white/10 group">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs text-gray-400 uppercase font-bold tracking-wider">Horas Vistas</p>
+            <h3 class="text-3xl font-black text-white" id="statHours">0h</h3>
+          </div>
+          <div class="w-14 h-14 rounded-2xl bg-[#7928ca]/10 flex items-center justify-center text-[#7928ca] group-hover:scale-110 transition-transform">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          </div>
+        </div>
+        <div class="mt-3 h-1.5 bg-white/10 rounded-full overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-[#7928ca] to-[#a855f7] rounded-full" style="width: 0%" id="statHoursBar"></div>
+        </div>
+      </div>
+      
+      <div class="stat-card glass-strong rounded-2xl p-5 border border-white/10 group">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs text-gray-400 uppercase font-bold tracking-wider">Racha Actual</p>
+            <h3 class="text-3xl font-black text-white" id="statStreak">0 días</h3>
+          </div>
+          <div class="w-14 h-14 rounded-2xl bg-[#00d4ff]/10 flex items-center justify-center text-[#00d4ff] group-hover:scale-110 transition-transform">
+            <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-4.17-7-8.93 0-1.5.4-2.9 1-4.08 3.01-1.49 7.05-2.77 12-2.77s8.99 1.28 12 2.77c.6 1.18 1 2.58 1 4.08 0 4.76-3.05 8.44-7 8.93z"/></svg>
+          </div>
+        </div>
+        <div class="mt-3 h-1.5 bg-white/10 rounded-full overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-[#00d4ff] to-[#7928ca] rounded-full" style="width: 0%" id="statStreakBar"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTINUAR VIENDO -->
+    <section id="continue-watching" class="mb-12">
+      <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-[#00d4ff]/20 flex items-center justify-center text-[#00d4ff]">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path></svg>
+          </div>
+          <div>
+            <h2 class="text-xl font-black text-white">Continuar Viendo</h2>
+            <p class="text-xs text-gray-400">Reanuda donde te quedaste</p>
+          </div>
+        </div>
+        <a href="/historial" class="text-xs font-semibold text-[#00d4ff] hover:text-white transition-colors flex items-center gap-1">
+          Ver todo <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+        </a>
+      </div>
+      <div id="continueGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+        <!-- Se llena con JS -->
+      </div>
+      <div id="continueEmpty" class="hidden flex-col items-center justify-center py-16 text-center glass rounded-2xl border border-white/10">
+        <div class="w-20 h-20 rounded-full glass flex items-center justify-center text-4xl mb-4 border border-white/10">📺</div>
+        <h3 class="text-lg font-bold text-white">No hay nada por continuar</h3>
+        <p class="text-sm text-gray-400 max-w-sm mx-auto mt-1">Empieza a ver un anime y aparecerá aquí automáticamente.</p>
+        <a href="/" class="mt-6 btn-primary inline-flex items-center gap-2"><span>Explorar Catálogo</span><span>→</span></a>
+      </div>
+    </section>
+
+    <!-- FAVORITOS RECIENTES -->
+    <section id="favorites" class="mb-12">
+      <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-[#e91e63]/20 flex items-center justify-center text-[#e91e63]">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path></svg>
+          </div>
+          <div>
+            <h2 class="text-xl font-black text-white">Mis Favoritos</h2>
+            <p class="text-xs text-gray-400">Tu colección personal</p>
+          </div>
+        </div>
+        <a href="/favoritos" class="text-xs font-semibold text-[#00d4ff] hover:text-white transition-colors flex items-center gap-1">
+          Gestionar <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+        </a>
+      </div>
+      <div id="favGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+        <!-- Se llena con JS -->
+      </div>
+      <div id="favEmpty" class="hidden flex-col items-center justify-center py-16 text-center glass rounded-2xl border border-white/10">
+        <div class="w-20 h-20 rounded-full glass flex items-center justify-center text-4xl mb-4 border border-white/10">⭐</div>
+        <h3 class="text-lg font-bold text-white">Tu colección está vacía</h3>
+        <p class="text-sm text-gray-400 max-w-sm mx-auto mt-1">Presiona el corazón en cualquier anime para guardarlo.</p>
+        <a href="/" class="mt-6 btn-primary inline-flex items-center gap-2"><span>Explorar Animes</span><span>→</span></a>
+      </div>
+    </section>
+
+    <!-- HISTORIAL RECIENTE -->
+    <section id="history" class="mb-12">
+      <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-[#7928ca]/20 flex items-center justify-center text-[#7928ca]">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          </div>
+          <div>
+            <h2 class="text-xl font-black text-white">Historial Reciente</h2>
+            <p class="text-xs text-gray-400">Lo que has visto últimamente</p>
+          </div>
+        </div>
+        <a href="/historial" class="text-xs font-semibold text-[#00d4ff] hover:text-white transition-colors flex items-center gap-1">
+          Ver todo <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+        </a>
+      </div>
+      <div id="historyGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+        <!-- Se llena con JS -->
+      </div>
+      <div id="historyEmpty" class="hidden flex-col items-center justify-center py-16 text-center glass rounded-2xl border border-white/10">
+        <div class="w-20 h-20 rounded-full glass flex items-center justify-center text-4xl mb-4 border border-white/10">📜</div>
+        <h3 class="text-lg font-bold text-white">Sin historial aún</h3>
+        <p class="text-sm text-gray-400 max-w-sm mx-auto mt-1">Tu historial se guarda automáticamente al ver episodios.</p>
+      </div>
+    </section>
+
+    <!-- RECOMENDACIONES PERSONALIZADAS -->
+    <section id="recommendations" class="mb-12">
+      <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#00d4ff] to-[#e91e63] flex items-center justify-center text-black">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+          </div>
+          <div>
+            <h2 class="text-xl font-black text-white">Recomendados para ti</h2>
+            <p class="text-xs text-gray-400">Basado en tu historial y favoritos</p>
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+        {FALLBACK_ANIMES.slice(0, 12).map((anime) => (
+          <AnimeCard anime={anime} />
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ──────────────────────────────────────────────
+    // SISTEMA DE STORAGE LOCAL
+    // ──────────────────────────────────────────────
+    
+    const STORAGE_KEYS = {
+      favorites: 'anime_favorites',
+      history: 'anime_history',
+      continueWatching: 'anime_continue_watching',
+      stats: 'anime_stats',
+      profile: 'anime_profile',
+    };
+    
+    function getStorage(key, defaultValue = []) {
+      try {
+        return JSON.parse(localStorage.getItem(key) || JSON.stringify(defaultValue));
+      } catch { return defaultValue; }
+    }
+    
+    function setStorage(key, value) {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+    
+    // ──────────────────────────────────────────────
+    // RENDERIZADO DE SECCIONES
+    // ──────────────────────────────────────────────
+    
+    function renderContinueWatching() {
+      const grid = document.getElementById('continueGrid');
+      const empty = document.getElementById('continueEmpty');
+      if (!grid || !empty) return;
+      
+      const continueData = getStorage(STORAGE_KEYS.continueWatching, []);
+      
+      if (continueData.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        empty.classList.add('flex');
+        return;
+      }
+      
+      empty.classList.add('hidden');
+      empty.classList.remove('flex');
+      
+      grid.innerHTML = continueData.slice(0, 6).map(item => `
+        <a href="/anime/${item.mal_id}/ver/${item.episode}" class="group glass rounded-2xl overflow-hidden border border-white/5 flex flex-col h-full transition-all hover:-translate-y-2 hover:shadow-2xl hover:border-[#00d4ff]/40">
+          <div class="relative aspect-[2/3] overflow-hidden bg-[#131722]">
+            <img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+            <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between">
+              <span class="bg-black/80 backdrop-blur px-3 py-1.5 rounded-xl border border-[#00d4ff]/40 text-[#00d4ff] font-bold text-xs flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg>
+                Ep ${item.episode}
+              </span>
+              <div class="flex-1 max-w-xs mx-2 h-1.5 bg-white/10 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-[#00d4ff] to-[#e91e63] rounded-full" style="width: ${item.progress || 0}%"></div>
+              </div>
+            </div>
+          </div>
+          <div class="p-3">
+            <h3 class="font-bold text-sm text-white line-clamp-1 group-hover:text-[#00d4ff] transition-colors">${item.title}</h3>
+          </div>
+        </a>
+      `).join('');
+    }
+    
+    function renderFavorites() {
+      const grid = document.getElementById('favGrid');
+      const empty = document.getElementById('favEmpty');
+      if (!grid || !empty) return;
+      
+      const favs = getStorage(STORAGE_KEYS.favorites, []);
+      
+      if (favs.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        empty.classList.add('flex');
+        return;
+      }
+      
+      empty.classList.add('hidden');
+      empty.classList.remove('flex');
+      
+      grid.innerHTML = favs.slice(0, 6).map((anime, i) => `
+        <div class="group glass rounded-2xl overflow-hidden border border-white/5 flex flex-col h-full transition-all hover:-translate-y-2 hover:shadow-2xl hover:border-[#e91e63]/40" style="animation-delay: ${i * 50}ms">
+          <div class="relative aspect-[2/3] overflow-hidden bg-[#131722}">
+            <img src="${anime.image}" alt="${anime.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+            <button onclick="event.stopPropagation(); removeFromDashboard(${anime.mal_id})" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/70 backdrop-blur-md text-red-400 hover:text-white flex items-center justify-center text-xs shadow-lg transition-colors" title="Eliminar">✕</button>
+            ${anime.score ? `<div class="absolute bottom-2 left-2 bg-black/70 backdrop-blur px-2 py-0.5 rounded text-[10px] font-bold text-yellow-400 border border-yellow-500/20">★ ${anime.score}</div>` : ''}
+          </div>
+          <div class="p-3">
+            <h3 class="font-bold text-sm text-white line-clamp-1 group-hover:text-[#00d4ff] transition-colors">${anime.title}</h3>
+            <a href="/anime/${anime.mal_id}" class="mt-2 w-full text-center py-2 px-3 rounded-xl bg-white/5 hover:bg-gradient-to-r hover:from-[#e91e63] hover:to-[#00d4ff] text-xs font-semibold text-gray-200 hover:text-white transition-all border border-white/5 flex items-center justify-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path></svg>
+              <span>Ver</span>
+            </a>
+          </div>
+        </div>
+      `).join('');
+    }
+    
+    function renderHistory() {
+      const grid = document.getElementById('historyGrid');
+      const empty = document.getElementById('historyEmpty');
+      if (!grid || !empty) return;
+      
+      const history = getStorage(STORAGE_KEYS.history, []);
+      
+      if (history.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        empty.classList.add('flex');
+        return;
+      }
+      
+      empty.classList.add('hidden');
+      empty.classList.remove('flex');
+      
+      grid.innerHTML = history.slice(0, 6).map(item => `
+        <div class="group glass rounded-2xl overflow-hidden border border-white/5 flex flex-col h-full transition-all hover:-translate-y-2 hover:shadow-2xl hover:border-[#7928ca]/40">
+          <div class="relative aspect-[2/3] overflow-hidden bg-[#131722}">
+            <img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+            <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between">
+              <span class="bg-black/80 backdrop-blur px-2 py-1 rounded-lg border border-white/10 text-gray-300 font-bold text-[10px]">Visto hace ${formatTimeAgo(item.timestamp)}</span>
+              ${item.episode ? `<span class="bg-[#7928ca]/20 text-[#7928ca] px-2 py-1 rounded-lg text-[10px] font-bold">Ep ${item.episode}</span>` : ''}
+            </div>
+          </div>
+          <div class="p-3">
+            <h3 class="font-bold text-sm text-white line-clamp-1 group-hover:text-[#00d4ff] transition-colors">${item.title}</h3>
+          </div>
+        </div>
+      `).join('');
+    }
+    
+    function formatTimeAgo(timestamp) {
+      const diff = Date.now() - timestamp;
+      const mins = Math.floor(diff / 60000);
+      const hours = Math.floor(diff / 3600000);
+      const days = Math.floor(diff / 86400000);
+      if (mins < 1) return 'ahora mismo';
+      if (mins < 60) return `hace ${mins} min`;
+      if (hours < 24) return `hace ${hours}h`;
+      return `hace ${days}d`;
+    }
+    
+    function renderStats() {
+      const stats = getStorage(STORAGE_KEYS.stats, {
+        watched: 0,
+        episodes: 0,
+        hours: 0,
+        streak: 0,
+        lastWatch: null,
+      });
+      
+      // Calcular racha
+      const history = getStorage(STORAGE_KEYS.history, []);
+      let streak = 0;
+      const today = new Date(); today.setHours(0,0,0,0);
+      const dates = new Set(history.map(h => new Date(h.timestamp).toDateString()));
+      let checkDate = new Date(today);
+      while (dates.has(checkDate.toDateString())) {
+        streak++;
+        checkDate.setDate(checkDate.getDate() - 1);
+      }
+      if (!dates.has(today.toDateString())) {
+        const yesterday = new Date(today); yesterday.setDate(yesterday.getDate() - 1);
+        if (!dates.has(yesterday.toDateString())) streak = 0;
+      }
+      
+      stats.streak = streak;
+      stats.watched = new Set(getStorage(STORAGE_KEYS.favorites, []).map(f => f.mal_id)).size;
+      stats.episodes = history.length;
+      stats.hours = Math.round(history.length * 0.4); // ~24 min por ep
+      
+      setStorage(STORAGE_KEYS.stats, stats);
+      
+      // Animar números
+      animateNumber('statWatched', stats.watched);
+      animateNumber('statEpisodes', stats.episodes);
+      animateNumber('statHours', stats.hours, 'h');
+      document.getElementById('statStreak').textContent = `${streak} día${streak !== 1 ? 's' : ''}`;
+      
+      // Barras de progreso (mock)
+      setTimeout(() => {
+        document.getElementById('statWatchedBar').style.width = `${Math.min(100, stats.watched * 5)}%`;
+        document.getElementById('statEpisodesBar').style.width = `${Math.min(100, stats.episodes * 2)}%`;
+        document.getElementById('statHoursBar').style.width = `${Math.min(100, stats.hours)}%`;
+        document.getElementById('statStreakBar').style.width = `${Math.min(100, streak * 10)}%`;
+      }, 300);
+    }
+    
+    function animateNumber(id, target, suffix = '') {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const duration = 1500;
+      const start = 0;
+      const startTime = performance.now();
+      
+      function update(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.floor(start + (target - start) * eased);
+        el.textContent = current + suffix;
+        if (progress < 1) requestAnimationFrame(update);
+      }
+      requestAnimationFrame(update);
+    }
+    
+    // ──────────────────────────────────────────────
+    // FUNCIONES GLOBALES
+    // ──────────────────────────────────────────────
+    
+    window.removeFromDashboard = function(malId) {
+      let favs = getStorage(STORAGE_KEYS.favorites, []);
+      favs = favs.filter(f => f.mal_id !== malId);
+      setStorage(STORAGE_KEYS.favorites, favs);
+      renderFavorites();
+      renderStats();
+      window.dispatchEvent(new Event('favoritesChanged'));
+    };
+    
+    // ──────────────────────────────────────────────
+    // INICIALIZACIÓN
+    // ──────────────────────────────────────────────
+    
+    function initDashboard() {
+      renderContinueWatching();
+      renderFavorites();
+      renderHistory();
+      renderStats();
+    }
+    
+    document.addEventListener('DOMContentLoaded', initDashboard);
+    window.addEventListener('astro:after-swap', initDashboard);
+    window.addEventListener('favoritesChanged', () => { renderFavorites(); renderStats(); });
+    window.addEventListener('historyChanged', () => { renderHistory(); renderContinueWatching(); renderStats(); });
+    window.addEventListener('continueWatchingChanged', () => { renderContinueWatching(); renderStats(); });
+  </script>
+</Layout>

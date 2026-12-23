@@ -1,0 +1,223 @@
+---
+/**
+ * Theme Toggle - Dark/Light/System con persistencia
+ * Incluye detección de preferencia del sistema y transición suave
+---
+<div id="theme-toggle" class="relative" role="group" aria-label="Selector de tema">
+  <button 
+    id="theme-btn" 
+    class="relative w-10 h-10 rounded-xl glass border border-white/10 flex items-center justify-center text-gray-300 hover:text-white hover:bg-white/5 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#00d4ff]"
+    aria-expanded="false"
+    aria-haspopup="listbox"
+    aria-controls="theme-menu"
+  >
+    <!-- Icono actual -->
+    <span id="theme-icon" class="w-5 h-5 transition-transform duration-200">
+      <!-- Se inyecta via JS -->
+    </span>
+    <!-- Indicador de tema actual -->
+    <span id="theme-label" class="absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-1 bg-black/80 backdrop-blur rounded text-[10px] font-medium text-gray-400 opacity-0 pointer-events-none transition-opacity">
+      Sistema
+    </span>
+  </button>
+
+  <!-- Dropdown menu -->
+  <div 
+    id="theme-menu" 
+    role="listbox" 
+    class="hidden absolute bottom-full right-0 mb-2 w-40 glass-strong rounded-xl p-2 border border-white/10 shadow-2xl z-50 animate-slide-up"
+    aria-label="Opciones de tema"
+  >
+    <div role="option" data-theme="system" class="theme-option flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-gray-300 hover:bg-white/5 hover:text-white transition-colors cursor-pointer" tabindex="0">
+      <svg class="w-5 h-5 text-[#00d4ff]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+      <span>Sistema</span>
+      <span class="ml-auto w-2 h-2 rounded-full border-2 border-transparent" id="check-system"></span>
+    </div>
+    <div role="option" data-theme="light" class="theme-option flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-gray-300 hover:bg-white/5 hover:text-white transition-colors cursor-pointer" tabindex="0">
+      <svg class="w-5 h-5 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+      <span>Claro</span>
+      <span class="ml-auto w-2 h-2 rounded-full border-2 border-transparent" id="check-light"></span>
+    </div>
+    <div role="option" data-theme="dark" class="theme-option flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-gray-300 hover:bg-white/5 hover:text-white transition-colors cursor-pointer" tabindex="0">
+      <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+      <span>Oscuro</span>
+      <span class="ml-auto w-2 h-2 rounded-full border-2 border-transparent" id="check-dark"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ──────────────────────────────────────────────
+  // ICONOS SVG
+  // ──────────────────────────────────────────────
+  const ICONS = {
+    system: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>`,
+    light: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>`,
+    dark: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>`,
+  };
+
+  const LABELS = {
+    system: 'Sistema',
+    light: 'Modo Claro',
+    dark: 'Modo Oscuro',
+  };
+
+  // ──────────────────────────────────────────────
+  // LÓGICA PRINCIPAL
+  // ──────────────────────────────────────────────
+  function getSystemTheme() {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+
+  function getStoredTheme() {
+    return localStorage.getItem('theme') || 'system';
+  }
+
+  function setTheme(theme) {
+    const root = document.documentElement;
+    const actualTheme = theme === 'system' ? getSystemTheme() : theme;
+    
+    root.classList.remove('light', 'dark');
+    root.classList.add(actualTheme);
+    
+    localStorage.setItem('theme', theme);
+    updateUI(theme);
+    
+    // Disparar evento personalizado
+    window.dispatchEvent(new CustomEvent('themechange', { detail: { theme, actualTheme } }));
+  }
+
+  function updateUI(theme) {
+    const iconEl = document.getElementById('theme-icon');
+    const labelEl = document.getElementById('theme-label');
+    const btn = document.getElementById('theme-btn');
+    
+    if (iconEl) iconEl.innerHTML = ICONS[theme];
+    if (labelEl) labelEl.textContent = LABELS[theme];
+    if (btn) btn.setAttribute('aria-label', `Tema actual: ${LABELS[theme]}. Click para cambiar`);
+    
+    // Actualizar checks
+    ['system', 'light', 'dark'].forEach(t => {
+      const check = document.getElementById(`check-${t}`);
+      if (check) {
+        check.classList.toggle('border-[#00d4ff]', t === theme);
+        check.classList.toggle('bg-[#00d4ff]', t === theme);
+      }
+      const option = document.querySelector(`[data-theme="${t}"]`);
+      if (option) option.setAttribute('aria-selected', t === theme);
+    });
+  }
+
+  // ──────────────────────────────────────────────
+  // INICIALIZACIÓN
+  // ──────────────────────────────────────────────
+  function initTheme() {
+    const stored = getStoredTheme();
+    setTheme(stored);
+    
+    // Escuchar cambios del sistema
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+      if (getStoredTheme() === 'system') {
+        setTheme('system');
+      }
+    });
+    
+    // Dropdown toggle
+    const btn = document.getElementById('theme-btn');
+    const menu = document.getElementById('theme-menu');
+    
+    btn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = menu.classList.toggle('hidden');
+      btn.setAttribute('aria-expanded', (!isOpen).toString());
+      
+      // Mostrar label temporal
+      const label = document.getElementById('theme-label');
+      if (label) label.style.opacity = isOpen ? '0' : '1';
+    });
+    
+    // Opciones del menú
+    menu?.querySelectorAll('[role="option"]').forEach(option => {
+      option.addEventListener('click', () => {
+        setTheme(option.dataset.theme);
+        menu.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+      });
+      
+      option.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          option.click();
+        }
+      });
+    });
+    
+    // Cerrar al click fuera
+    document.addEventListener('click', (e) => {
+      if (!btn?.contains(e.target) && !menu?.contains(e.target)) {
+        menu?.classList.add('hidden');
+        btn?.setAttribute('aria-expanded', 'false');
+      }
+    });
+    
+    // Hover en botón para mostrar label
+    btn?.addEventListener('mouseenter', () => {
+      const label = document.getElementById('theme-label');
+      if (label && menu?.classList.contains('hidden')) label.style.opacity = '1';
+    });
+    btn?.addEventListener('mouseleave', () => {
+      const label = document.getElementById('theme-label');
+      if (label) label.style.opacity = '0';
+    });
+  }
+
+  // Auto-inicializar
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initTheme);
+  } else {
+    initTheme();
+  }
+
+  // Re-inicializar en navegación SPA (Astro)
+  window.addEventListener('astro:after-swap', () => {
+    // Re-ejecutar initTheme para el nuevo contenido
+    const newToggle = document.getElementById('theme-toggle');
+    if (newToggle && !newToggle.dataset.initialized) {
+      newToggle.dataset.initialized = 'true';
+      initTheme();
+    }
+  });
+</script>
+
+<style>
+  @keyframes slide-up {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-slide-up { animation: slide-up 0.2s ease-out; }
+  
+  /* Transición suave de tema */
+  * { transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease; }
+  
+  /* Light mode overrides */
+  .light { color-scheme: light; }
+  .light body { background: #f8fafc; color: #1e293b; }
+  .light .glass { background: rgba(255,255,255,0.8); border-color: rgba(0,0,0,0.08); }
+  .light .glass-nav { background: rgba(255,255,255,0.9); border-bottom-color: rgba(0,212,255,0.15); }
+  .light .glass-strong { background: rgba(255,255,255,0.95); border-color: rgba(0,0,0,0.1); }
+  .light .btn-secondary { background: rgba(0,0,0,0.05); border-color: rgba(0,0,0,0.1); color: #334155; }
+  .light .btn-secondary:hover { background: rgba(0,0,0,0.1); color: #0f172a; }
+  .light input { background: rgba(0,0,0,0.05) !important; border-color: rgba(0,0,0,0.1) !important; color: #1e293b !important; }
+  .light .text-gray-300 { color: #475569 !important; }
+  .light .text-gray-400 { color: #64748b !important; }
+  .light .text-gray-500 { color: #94a3b8 !important; }
+  .light .text-white { color: #0f172a !important; }
+  .light .bg-white\/5 { background: rgba(0,0,0,0.03) !important; }
+  .light .bg-white\/10 { background: rgba(0,0,0,0.05) !important; }
+  .light .hover\:bg-white\/5:hover { background: rgba(0,0,0,0.05) !important; }
+  .light .hover\:bg-white\/10:hover { background: rgba(0,0,0,0.08) !important; }
+  .light .border-white\/5 { border-color: rgba(0,0,0,0.05) !important; }
+  .light .border-white\/10 { border-color: rgba(0,0,0,0.08) !important; }
+  .light .bg-gray-600 { background: #cbd5e1 !important; }
+  .light .text-gray-200 { color: #334155 !important; }
+</style>
